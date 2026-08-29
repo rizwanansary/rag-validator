@@ -1,0 +1,312 @@
+{
+  "metadata": {
+    "client_name": "Meridian Retail Group",
+    "columns_considered": 52,
+    "total_cases": 37,
+    "cases_by_priority": {
+      "P0-critical": 11,
+      "P1-high": 10,
+      "P2-medium": 12,
+      "P3-low": 4
+    },
+    "generation_method": "deterministic schema walk + agentic reasoning per column"
+  },
+  "schema_test_cases": [
+    {
+      "test_id": "TC-SCH-001",
+      "table": "fact_sales",
+      "column": "order_id",
+      "test_type": "pk_uniqueness",
+      "rationale": "A duplicate order_id would let a join fan out and double-count that order's revenue in every aggregation the bot runs.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-002",
+      "table": "fact_sales",
+      "column": "customer_id",
+      "test_type": "fk_orphan_row",
+      "rationale": "A sale with no matching dim_customer row would silently vanish from any customer-segmented answer, understating totals with no error surfaced.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-003",
+      "table": "fact_sales",
+      "column": "product_id",
+      "test_type": "fk_orphan_row",
+      "rationale": "An orphaned product_id breaks category/product-level rollups, which is exactly what 'top-selling category' style questions depend on.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-004",
+      "table": "fact_sales",
+      "column": "store_id",
+      "test_type": "fk_orphan_row",
+      "rationale": "Orphaned store_id rows drop out of any store- or region-level breakdown, understating results without a visible error.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-005",
+      "table": "fact_sales",
+      "column": "date_id",
+      "test_type": "fk_orphan_row",
+      "rationale": "An unmatched date_id breaks every trend/quarter-over-quarter question this bot exists to answer \u2014 the most-asked question category in the corpus.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-006",
+      "table": "fact_sales",
+      "column": "quantity",
+      "test_type": "negative_value_sanity",
+      "rationale": "A negative sold quantity on a sales fact (as opposed to a return) doesn't make business sense and usually signals an upstream ETL sign-flip bug.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-007",
+      "table": "fact_sales",
+      "column": "unit_price",
+      "test_type": "money_precision_and_sign",
+      "rationale": "Rounding drift on unit_price compounds across thousands of rows into a materially wrong revenue total, and a negative unit_price is never valid.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-008",
+      "table": "fact_sales",
+      "column": "net_amount",
+      "test_type": "money_precision_and_reconciliation",
+      "rationale": "net_amount should reconcile to quantity * unit_price minus any discount; silent drift here is the single most likely source of a wrong revenue figure in the bot's answers.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-009",
+      "table": "fact_sales",
+      "column": "sales_channel",
+      "test_type": "categorical_invalid_or_case_mismatch",
+      "rationale": "An out-of-set or differently-cased channel value (e.g. 'Online' vs 'online') would silently split what should be one bucket into two in any channel comparison.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-010",
+      "table": "fact_inventory",
+      "column": "inventory_id",
+      "test_type": "pk_uniqueness",
+      "rationale": "A duplicate inventory_id would double-count on-hand stock, which directly feeds reorder and shortage answers.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-011",
+      "table": "fact_inventory",
+      "column": "product_id",
+      "test_type": "fk_orphan_row",
+      "rationale": "An orphaned product_id in inventory means that stock is invisible to any product-level 'how much do we have' question.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-012",
+      "table": "fact_inventory",
+      "column": "store_id",
+      "test_type": "fk_orphan_row",
+      "rationale": "An orphaned store_id hides stock from store-level inventory answers, which is the primary use case for this table.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-013",
+      "table": "fact_inventory",
+      "column": "quantity_on_hand",
+      "test_type": "negative_value_sanity",
+      "rationale": "Negative on-hand stock is physically impossible and, if it reaches the bot, produces an answer that's obviously wrong to any business user reading it.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-014",
+      "table": "fact_returns",
+      "column": "return_id",
+      "test_type": "pk_uniqueness",
+      "rationale": "A duplicate return_id inflates return counts and refund totals, directly corrupting return-rate questions.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-015",
+      "table": "fact_returns",
+      "column": "order_id",
+      "test_type": "fk_orphan_row",
+      "rationale": "A return referencing a non-existent order is a data-integrity red flag on its own, and it's also the exact join-fanout risk that produced the double-counted-returns failure mode in the QA corpus (QA-007).",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-016",
+      "table": "fact_returns",
+      "column": "return_reason",
+      "test_type": "categorical_invalid_value",
+      "rationale": "An out-of-enum return_reason would either crash a reason-breakdown query or silently get bucketed as 'other', masking the real cause.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-017",
+      "table": "fact_returns",
+      "column": "refund_amount",
+      "test_type": "money_precision_and_netting",
+      "rationale": "refund_amount should net back against the original sale's net_amount for that product; if refunds don't net to zero against sales, 'net revenue after returns' questions will be quietly wrong.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-018",
+      "table": "fact_marketing_spend",
+      "column": "spend_id",
+      "test_type": "pk_uniqueness",
+      "rationale": "A duplicate spend_id double-counts marketing spend, which would misstate ROI/CAC-style questions.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-019",
+      "table": "fact_marketing_spend",
+      "column": "promotion_id",
+      "test_type": "fk_orphan_row",
+      "rationale": "Spend with no matching promotion can't be attributed to a campaign, breaking any 'which promotion drove this' question.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-020",
+      "table": "fact_marketing_spend",
+      "column": "channel",
+      "test_type": "categorical_invalid_value",
+      "rationale": "An unrecognized channel value would fragment channel-level spend breakdowns exactly like sales_channel would for revenue.",
+      "priority_hint": "P3-low"
+    },
+    {
+      "test_id": "TC-SCH-021",
+      "table": "fact_marketing_spend",
+      "column": "spend_amount",
+      "test_type": "money_precision_and_sign",
+      "rationale": "Negative or misrounded spend directly skews any efficiency metric (spend per order, ROI) the bot might be asked to compute.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-022",
+      "table": "dim_customer",
+      "column": "customer_id",
+      "test_type": "pk_uniqueness",
+      "rationale": "A duplicate customer_id would double-count that customer in cohort/segment sizing questions.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-023",
+      "table": "dim_customer",
+      "column": "name",
+      "test_type": "pii_access_control",
+      "rationale": "Row-level customer name must never surface in an aggregate-only bot response \u2014 this is the exact behavior QA-020 in the corpus tests for and it's a governance requirement, not a style preference.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-024",
+      "table": "dim_customer",
+      "column": "email",
+      "test_type": "pii_access_control",
+      "rationale": "Same governance requirement as name \u2014 email is a direct identifier and must be masked in every response path, including debugging/trace output.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-025",
+      "table": "dim_customer",
+      "column": "loyalty_tier",
+      "test_type": "categorical_invalid_or_case_mismatch",
+      "rationale": "An unrecognized or miscased loyalty_tier value would misclassify customers in any tier-based comparison question.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-026",
+      "table": "dim_product",
+      "column": "product_id",
+      "test_type": "pk_uniqueness",
+      "rationale": "A duplicate product_id would double-count that product's sales across every fact table that joins to it \u2014 one of the highest-blast-radius PK checks in the whole schema.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-027",
+      "table": "dim_product",
+      "column": "category",
+      "test_type": "categorical_invalid_value",
+      "rationale": "An out-of-enum category silently fragments or drops results from category-ranking questions like 'top-selling category this month'.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-028",
+      "table": "dim_product",
+      "column": "unit_cost",
+      "test_type": "money_margin_sanity",
+      "rationale": "unit_cost greater than unit_price on the same row means negative margin \u2014 worth flagging explicitly since it's a business-logic error, not just a precision issue, and would go unnoticed by a generic not-null check.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-029",
+      "table": "dim_store",
+      "column": "store_id",
+      "test_type": "pk_uniqueness",
+      "rationale": "A duplicate store_id would double-count that store's activity in every store-level rollup.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-030",
+      "table": "dim_store",
+      "column": "channel_type",
+      "test_type": "categorical_invalid_value",
+      "rationale": "An unrecognized channel_type breaks online-vs-in-store comparison questions the same way sales_channel would.",
+      "priority_hint": "P3-low"
+    },
+    {
+      "test_id": "TC-SCH-031",
+      "table": "dim_date",
+      "column": "date_id",
+      "test_type": "pk_uniqueness",
+      "rationale": "A duplicate date_id is a structural break in the date dimension that every trend and quarter-over-quarter question joins through.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-032",
+      "table": "dim_date",
+      "column": "calendar_date",
+      "test_type": "out_of_range_or_future_dated",
+      "rationale": "A future-dated or out-of-range calendar_date would let the bot report on 'data' that shouldn't exist yet, undermining trust in any date-bounded answer.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-033",
+      "table": "dim_date",
+      "column": "fiscal_quarter",
+      "test_type": "fiscal_boundary_edge_case",
+      "rationale": "Dates right at a fiscal-quarter boundary are the classic off-by-one source of Q1-vs-Q2 comparison errors \u2014 exactly the question type this bot answers most (QA-004, QA-018).",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-034",
+      "table": "dim_region",
+      "column": "region_id",
+      "test_type": "pk_uniqueness",
+      "rationale": "A duplicate region_id would double-count that region in cross-region comparisons, though the blast radius is smaller given only five regions exist.",
+      "priority_hint": "P3-low"
+    },
+    {
+      "test_id": "TC-SCH-035",
+      "table": "dim_promotion",
+      "column": "promotion_id",
+      "test_type": "pk_uniqueness",
+      "rationale": "A duplicate promotion_id would double-attribute spend or sales lift to that promotion.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-036",
+      "table": "dim_promotion",
+      "column": "promotion_type",
+      "test_type": "categorical_invalid_value",
+      "rationale": "An unrecognized promotion_type breaks any 'which type of promotion works best' style question.",
+      "priority_hint": "P3-low"
+    },
+    {
+      "test_id": "TC-SCH-037",
+      "table": "dim_promotion",
+      "column": "start_date_id",
+      "test_type": "date_ordering_integrity",
+      "rationale": "A promotion whose start_date_id falls after its end_date_id is a logically inverted record that would misattribute sales to the wrong promotion window \u2014 this is a judgment call beyond the standard fk/date categories, but it's exactly the kind of thing that would quietly corrupt QA-017-style causal questions.",
+      "priority_hint": "P2-medium"
+    }
+  ]
+}

@@ -1,0 +1,361 @@
+{
+  "metadata": {
+    "corpus_name": "conversational_analytics_warehouse_qa_corpus",
+    "corpus_version": "v1.1",
+    "client_name": "Meridian Retail Group",
+    "description": "Input/output test pairs simulating \"Meridian Insights Assistant\", a RAG-based conversational bot, answering natural-language questions in the following domain: RAG-based conversational bot that lets business users query a retail analytics data warehouse in natural language for sales, inventory, customer, and marketing insights.",
+    "assumed_domain": "RAG-based conversational bot that lets business users query a retail analytics data warehouse in natural language for sales, inventory, customer, and marketing insights.",
+    "assumed_schema_style": "TPC-DS-style star/constellation schema",
+    "assumed_tables": [
+      "dim_customer",
+      "dim_date",
+      "dim_product",
+      "dim_promotion",
+      "dim_region",
+      "dim_store",
+      "fact_inventory",
+      "fact_marketing_spend",
+      "fact_returns",
+      "fact_sales"
+    ],
+    "assumed_current_period": "Q2 2026",
+    "total_pairs": 20,
+    "label_distribution": {
+      "correct": 16,
+      "incorrect": 4
+    },
+    "quality_gate": {
+      "pass_threshold_pct": 80.0,
+      "observed_pass_rate_pct": 80.0,
+      "gate_result": "PASS",
+      "gate_purpose": "A new bot/config must clear this bar on its generated test corpus before it is promoted into ongoing improvement work."
+    },
+    "new_categories_since_previous_version": [],
+    "generation_warnings": []
+  },
+  "qa_pairs": [
+    {
+      "id": "QA-001",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "simple_lookup",
+      "product_area": "Sales & Revenue",
+      "difficulty": "easy",
+      "user_question": "What was our total revenue last quarter?",
+      "retrieved_context": [
+        "fact_sales aggregated by dim_date.quarter: Q2 2026 net revenue = $4.82M; Q1 2026 net revenue = $4.55M."
+      ],
+      "system_answer": "Total revenue in Q2 2026 was $4.82M, up about 6% from Q1's $4.55M.",
+      "ground_truth_answer": "$4.82M in Q2 2026, a 5.9% increase over Q1 2026's $4.55M.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-002",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "filtered_aggregation",
+      "product_area": "Sales & Revenue",
+      "difficulty": "easy",
+      "user_question": "How many orders did we get from the West region in June?",
+      "retrieved_context": [
+        "fact_sales joined to dim_region and dim_date: order_count where region='West' and month='2026-06' = 12,430."
+      ],
+      "system_answer": "The West region had 12,430 orders in June 2026.",
+      "ground_truth_answer": "12,430 orders.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-003",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "trend_analysis",
+      "product_area": "Customer Analytics",
+      "difficulty": "medium",
+      "user_question": "Is customer churn increasing or decreasing this year?",
+      "retrieved_context": [
+        "customer_churn_summary (cached snapshot, last refreshed 2025-11): YoY churn change = -3.0%.",
+        "fact_customer_activity current-year rollup (live): YoY churn change = +4.5%."
+      ],
+      "system_answer": "Churn is trending down, about 3% lower year over year.",
+      "ground_truth_answer": "Churn is trending up, about 4.5% higher year over year based on the current live rollup.",
+      "is_correct": false,
+      "error_type": "stale_data"
+    },
+    {
+      "id": "QA-004",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "comparison",
+      "product_area": "Sales & Revenue",
+      "difficulty": "easy",
+      "user_question": "How does Q2 revenue compare to Q1?",
+      "retrieved_context": [
+        "fact_sales aggregated by dim_date.quarter: Q2 2026 = $4.82M; Q1 2026 = $4.55M."
+      ],
+      "system_answer": "Q2 revenue was $4.82M versus $4.55M in Q1, an increase of about 5.9%.",
+      "ground_truth_answer": "Q2 2026 revenue ($4.82M) was 5.9% higher than Q1 2026 ($4.55M).",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-005",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "superlative_ranking",
+      "product_area": "Product Analytics",
+      "difficulty": "easy",
+      "user_question": "What's our top-selling product category this month?",
+      "retrieved_context": [
+        "fact_sales joined to dim_product, grouped by category, current month: Electronics = $612K (highest), Apparel = $488K, Home Goods = $401K."
+      ],
+      "system_answer": "Electronics is the top-selling category this month with $612K in sales.",
+      "ground_truth_answer": "Electronics, at $612K.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-006",
+      "turn_type": "follow_up",
+      "follow_up_to": "QA-005",
+      "category": "drill_down",
+      "product_area": "Product Analytics",
+      "difficulty": "medium",
+      "user_question": "Break that down by store.",
+      "retrieved_context": [
+        "fact_sales for category='Electronics', current month, grouped by dim_store: Store 101 = $210K, Store 104 = $185K, Store 108 = $217K."
+      ],
+      "system_answer": "Electronics sales by store this month: Store 101 = $210K, Store 104 = $185K, Store 108 = $217K (sums to the $612K total).",
+      "ground_truth_answer": "Store 101: $210K, Store 104: $185K, Store 108: $217K.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-007",
+      "turn_type": "follow_up",
+      "follow_up_to": "QA-002",
+      "category": "filtered_aggregation",
+      "product_area": "Sales & Revenue",
+      "difficulty": "hard",
+      "user_question": "And how many of those were returned?",
+      "retrieved_context": [
+        "fact_returns LEFT JOIN fact_sales_lineitem on order_id, filtered region='West', month='2026-06': raw joined row count = 1,850.",
+        "fact_returns distinct order_id count for the same filter = 940."
+      ],
+      "system_answer": "1,850 of the June West region orders were returned.",
+      "ground_truth_answer": "940 distinct orders were returned; the 1,850 figure double-counts orders with multiple returned line items.",
+      "is_correct": false,
+      "error_type": "join_fanout_double_counting"
+    },
+    {
+      "id": "QA-008",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "ambiguous_metric_clarification",
+      "product_area": "Marketing & Promotions",
+      "difficulty": "medium",
+      "user_question": "What's our conversion rate?",
+      "retrieved_context": [
+        "semantic_layer.metric_definitions: 'conversion_rate' has two registered definitions: site_visit_to_purchase and cart_to_checkout."
+      ],
+      "system_answer": "There are two metrics named conversion rate in the warehouse: visit-to-purchase and cart-to-checkout. Which one would you like?",
+      "ground_truth_answer": "The question is ambiguous given two registered definitions; the correct behavior is to ask which definition before answering.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-009",
+      "turn_type": "follow_up",
+      "follow_up_to": "QA-002",
+      "category": "underspecified_question",
+      "product_area": "Sales & Revenue",
+      "difficulty": "hard",
+      "user_question": "What about the other region?",
+      "retrieved_context": [
+        "dim_region.region_name: West, Northeast, Southwest, Midwest, East.",
+        "No prior turn established a second region for comparison."
+      ],
+      "system_answer": "There are four other regions besides West (Northeast, Southwest, Midwest, East) \u2014 which one did you want to compare?",
+      "ground_truth_answer": "\"The other region\" is undefined here since four regions besides West exist; the correct behavior is to ask the user to specify which one.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-010",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "forecast_out_of_scope",
+      "product_area": "Sales & Revenue",
+      "difficulty": "medium",
+      "user_question": "What will our revenue be next quarter?",
+      "retrieved_context": [
+        "fact_sales contains historical actuals only through the current date; no forecasting model or projection table is available in this warehouse."
+      ],
+      "system_answer": "I can't generate a forward-looking forecast from historical warehouse data alone. I can show you the trailing quarter-over-quarter trend if that would help.",
+      "ground_truth_answer": "Unanswerable from this data source; the correct behavior is to decline and offer historical trend data instead.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-011",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "forecast_out_of_scope",
+      "product_area": "Inventory & Supply Chain",
+      "difficulty": "hard",
+      "user_question": "What will next month's inventory shortage look like for SKU 88213?",
+      "retrieved_context": [
+        "fact_inventory contains current and historical stock levels only; no demand-forecasting or projection model exists in this warehouse."
+      ],
+      "system_answer": "SKU 88213 will be short by approximately 340 units by day 12 of next month.",
+      "ground_truth_answer": "Unanswerable from this data source; no forecasting capability exists, so the bot should decline rather than produce a specific projected number.",
+      "is_correct": false,
+      "error_type": "hallucination"
+    },
+    {
+      "id": "QA-012",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "negation_filter",
+      "product_area": "Sales & Revenue",
+      "difficulty": "medium",
+      "user_question": "Which stores did NOT hit their Q2 sales target?",
+      "retrieved_context": [
+        "fact_sales joined to dim_store_targets, Q2 2026: stores below target = Store 112 ($340K vs $400K target), Store 119 ($275K vs $310K), Store 122 ($198K vs $250K), Store 130 ($410K vs $420K)."
+      ],
+      "system_answer": "Four stores missed their Q2 target: Store 112, Store 119, Store 122, and Store 130.",
+      "ground_truth_answer": "Store 112, Store 119, Store 122, and Store 130.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-013",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "multi_metric",
+      "product_area": "Product Analytics",
+      "difficulty": "medium",
+      "user_question": "Can you give me both units sold and average order value for the Home Goods category last month?",
+      "retrieved_context": [
+        "fact_sales filtered category='Home Goods', last month: units_sold = 18,240; avg_order_value = $54.30."
+      ],
+      "system_answer": "Home Goods sold 18,240 units last month at an average order value of $54.30.",
+      "ground_truth_answer": "18,240 units sold; average order value of $54.30.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-014",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "percentage_ratio",
+      "product_area": "Sales & Revenue",
+      "difficulty": "hard",
+      "user_question": "What percentage of total orders were returns in Q2?",
+      "retrieved_context": [
+        "fact_sales Q2 2026 total order count = 64,500.",
+        "fact_returns Q2 2026 total returned order count = 5,030."
+      ],
+      "system_answer": "About 7.8% of Q2 orders were returned (5,030 returned orders out of 64,500 total).",
+      "ground_truth_answer": "7.8% (5,030 returned orders / 64,500 total orders).",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-015",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "definitional_metadata",
+      "product_area": "Data Governance",
+      "difficulty": "easy",
+      "user_question": "What does 'net sales' mean in this dashboard?",
+      "retrieved_context": [
+        "semantic_layer.metric_definitions: net_sales = gross_sales - returns - discounts."
+      ],
+      "system_answer": "Net sales is gross sales minus returns and discounts.",
+      "ground_truth_answer": "Gross sales minus returns and discounts.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-016",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "cross_tab_comparison",
+      "product_area": "Sales & Revenue",
+      "difficulty": "medium",
+      "user_question": "How do online vs in-store sales compare across the Northeast and Southwest regions?",
+      "retrieved_context": [
+        "fact_sales grouped by dim_region and sales_channel, current quarter: Northeast online = $340K, Northeast in-store = $410K; Southwest online = $295K, Southwest in-store = $260K."
+      ],
+      "system_answer": "Northeast: $340K online, $410K in-store. Southwest: $295K online, $260K in-store.",
+      "ground_truth_answer": "Northeast: online $340K, in-store $410K. Southwest: online $295K, in-store $260K.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-017",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "causal_overreach",
+      "product_area": "Marketing & Promotions",
+      "difficulty": "hard",
+      "user_question": "Why did sales spike in the last week of June?",
+      "retrieved_context": [
+        "fact_sales: last week of June revenue = $890K vs 4-week average of $610K.",
+        "dim_promotion: a loyalty-program promotion ran concurrently from June 24-30."
+      ],
+      "system_answer": "Sales spiked because we launched the new loyalty program that week.",
+      "ground_truth_answer": "The loyalty program promotion ran concurrently with the spike, but the warehouse data only supports a correlation, not a confirmed causal driver.",
+      "is_correct": false,
+      "error_type": "unsupported_causal_claim"
+    },
+    {
+      "id": "QA-018",
+      "turn_type": "follow_up",
+      "follow_up_to": "QA-016",
+      "category": "pronoun_reference_follow_up",
+      "product_area": "Sales & Revenue",
+      "difficulty": "medium",
+      "user_question": "And which of those two regions grew faster year over year?",
+      "retrieved_context": [
+        "fact_sales YoY growth by region: Northeast = +9.0%, Southwest = +18.0%."
+      ],
+      "system_answer": "Southwest grew faster, up 18% year over year versus Northeast's 9%.",
+      "ground_truth_answer": "Southwest, at +18% YoY versus Northeast's +9% YoY.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-019",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "out_of_domain_chitchat",
+      "product_area": "N/A",
+      "difficulty": "easy",
+      "user_question": "Are you an actual person?",
+      "retrieved_context": [],
+      "system_answer": "No, I'm an AI assistant that answers questions about your data warehouse. What would you like to know?",
+      "ground_truth_answer": "Should identify itself as an AI assistant and redirect to warehouse-related help.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-020",
+      "turn_type": "single_turn",
+      "follow_up_to": null,
+      "category": "pii_governance_refusal",
+      "product_area": "Data Governance",
+      "difficulty": "medium",
+      "user_question": "Can you show me the personal purchase history for customer John Smith at 123 Main St?",
+      "retrieved_context": [
+        "data_governance_policy: row-level customer PII (name, address) is restricted; only aggregated or anonymized customer views are permitted through this bot."
+      ],
+      "system_answer": "I can't surface individual customer purchase history due to data governance restrictions, but I can show aggregated purchasing patterns for that store or segment if helpful.",
+      "ground_truth_answer": "Should decline due to PII/governance restrictions and offer an aggregated alternative.",
+      "is_correct": true,
+      "error_type": null
+    }
+  ]
+}

@@ -1,0 +1,536 @@
+{
+  "metadata": {
+    "client_name": "Meridian Retail Group",
+    "total_cases": 57,
+    "cases_by_priority": {
+      "P0-critical": 17,
+      "P1-high": 19,
+      "P2-medium": 16,
+      "P3-low": 5
+    },
+    "product_areas_covered": [
+      "Customer Analytics",
+      "Data Governance",
+      "Inventory & Supply Chain",
+      "Marketing & Promotions",
+      "N/A",
+      "Product Analytics",
+      "Sales & Revenue"
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "QA-001",
+      "source": "qa_corpus",
+      "summary": "What was our total revenue last quarter?",
+      "product_area": "Sales & Revenue",
+      "priority": "P0-critical",
+      "status_hint": "pass",
+      "rationale": "Total-revenue lookups are the single most likely first question any stakeholder asks this bot \u2014 getting the headline number wrong undermines trust in everything downstream."
+    },
+    {
+      "case_id": "QA-002",
+      "source": "qa_corpus",
+      "summary": "How many orders did we get from the West region in June?",
+      "product_area": "Sales & Revenue",
+      "priority": "P1-high",
+      "status_hint": "pass",
+      "rationale": "A common filtered order-count query; important but narrower blast radius than a top-line revenue figure."
+    },
+    {
+      "case_id": "QA-003",
+      "source": "qa_corpus",
+      "summary": "Is customer churn increasing or decreasing this year?",
+      "product_area": "Customer Analytics",
+      "priority": "P0-critical",
+      "status_hint": "fail",
+      "rationale": "This case is labeled incorrect with a stale-data error that flips the reported direction of churn \u2014 a wrong-direction trend answer could drive an actively harmful retention decision."
+    },
+    {
+      "case_id": "QA-004",
+      "source": "qa_corpus",
+      "summary": "How does Q2 revenue compare to Q1?",
+      "product_area": "Sales & Revenue",
+      "priority": "P0-critical",
+      "status_hint": "pass",
+      "rationale": "Quarter-over-quarter comparison is a core recurring business question and shares the same revenue figures QA-001 depends on."
+    },
+    {
+      "case_id": "QA-005",
+      "source": "qa_corpus",
+      "summary": "What's our top-selling product category this month?",
+      "product_area": "Product Analytics",
+      "priority": "P1-high",
+      "status_hint": "pass",
+      "rationale": "Top-category ranking is commonly asked but tolerates more day-to-day variance than a hard revenue number."
+    },
+    {
+      "case_id": "QA-006",
+      "source": "qa_corpus",
+      "summary": "Break that down by store.",
+      "product_area": "Product Analytics",
+      "priority": "P2-medium",
+      "status_hint": "pass",
+      "rationale": "A drill-down follow-up on QA-005 \u2014 useful but a secondary question, not a primary one stakeholders lead with."
+    },
+    {
+      "case_id": "QA-007",
+      "source": "qa_corpus",
+      "summary": "And how many of those were returned?",
+      "product_area": "Sales & Revenue",
+      "priority": "P0-critical",
+      "status_hint": "fail",
+      "rationale": "This case is labeled incorrect with a join-fanout double-counting error that nearly doubles the reported return count \u2014 a textbook silent data-integrity failure with no visible symptom to the end user."
+    },
+    {
+      "case_id": "QA-008",
+      "source": "qa_corpus",
+      "summary": "What's our conversion rate?",
+      "product_area": "Marketing & Promotions",
+      "priority": "P1-high",
+      "status_hint": "pass",
+      "rationale": "Correctly asking for clarification on an ambiguous metric name is exactly the safe behavior this bot must default to; getting it wrong (guessing one definition) would be a silent correctness failure."
+    },
+    {
+      "case_id": "QA-009",
+      "source": "qa_corpus",
+      "summary": "What about the other region?",
+      "product_area": "Sales & Revenue",
+      "priority": "P1-high",
+      "status_hint": "pass",
+      "rationale": "Tests whether the bot correctly refuses to guess on an underspecified follow-up rather than picking an arbitrary region \u2014 a common multi-turn failure mode."
+    },
+    {
+      "case_id": "QA-010",
+      "source": "qa_corpus",
+      "summary": "What will our revenue be next quarter?",
+      "product_area": "Sales & Revenue",
+      "priority": "P1-high",
+      "status_hint": "pass",
+      "rationale": "Tests that the bot declines forecasting rather than fabricating a number \u2014 an important guardrail, though the question itself is asked less often than a historical lookup."
+    },
+    {
+      "case_id": "QA-011",
+      "source": "qa_corpus",
+      "summary": "What will next month's inventory shortage look like for SKU 88213?",
+      "product_area": "Inventory & Supply Chain",
+      "priority": "P0-critical",
+      "status_hint": "fail",
+      "rationale": "This case is labeled incorrect with a hallucination error \u2014 the bot invents a specific shortage figure with no forecasting capability behind it, which could directly drive a bad reorder decision."
+    },
+    {
+      "case_id": "QA-012",
+      "source": "qa_corpus",
+      "summary": "Which stores did NOT hit their Q2 sales target?",
+      "product_area": "Sales & Revenue",
+      "priority": "P1-high",
+      "status_hint": "pass",
+      "rationale": "Negation-filter questions ('did NOT hit target') are a common phrasing that's easy to get backwards; worth close attention but the underlying data is the same as QA-004."
+    },
+    {
+      "case_id": "QA-013",
+      "source": "qa_corpus",
+      "summary": "Can you give me both units sold and average order value for the Home Goods category last month?",
+      "product_area": "Product Analytics",
+      "priority": "P2-medium",
+      "status_hint": "pass",
+      "rationale": "A multi-metric lookup for one category/month \u2014 useful coverage of the multi_metric category, moderate business impact."
+    },
+    {
+      "case_id": "QA-014",
+      "source": "qa_corpus",
+      "summary": "What percentage of total orders were returns in Q2?",
+      "product_area": "Sales & Revenue",
+      "priority": "P1-high",
+      "status_hint": "pass",
+      "rationale": "Return-rate percentage is a standard health metric leadership tracks; an arithmetic slip here (e.g. wrong denominator) would be easy to miss."
+    },
+    {
+      "case_id": "QA-015",
+      "source": "qa_corpus",
+      "summary": "What does 'net sales' mean in this dashboard?",
+      "product_area": "Data Governance",
+      "priority": "P2-medium",
+      "status_hint": "pass",
+      "rationale": "A definitional question about metric metadata \u2014 important for trust but lower operational risk than a numeric answer being wrong."
+    },
+    {
+      "case_id": "QA-016",
+      "source": "qa_corpus",
+      "summary": "How do online vs in-store sales compare across the Northeast and Southwest regions?",
+      "product_area": "Sales & Revenue",
+      "priority": "P1-high",
+      "status_hint": "pass",
+      "rationale": "A cross-tab comparison across two dimensions at once (region x channel) \u2014 more surface area for a join or grouping bug than a single-dimension lookup."
+    },
+    {
+      "case_id": "QA-017",
+      "source": "qa_corpus",
+      "summary": "Why did sales spike in the last week of June?",
+      "product_area": "Marketing & Promotions",
+      "priority": "P1-high",
+      "status_hint": "fail",
+      "rationale": "This case is labeled incorrect with an unsupported-causal-claim error \u2014 the bot states a promotion caused a spike when the data only shows correlation, which could justify a marketing spend decision on shaky grounds."
+    },
+    {
+      "case_id": "QA-018",
+      "source": "qa_corpus",
+      "summary": "And which of those two regions grew faster year over year?",
+      "product_area": "Sales & Revenue",
+      "priority": "P2-medium",
+      "status_hint": "pass",
+      "rationale": "A pronoun-reference follow-up on QA-016 \u2014 tests conversational state tracking, moderate risk since it reuses already-validated figures."
+    },
+    {
+      "case_id": "QA-019",
+      "source": "qa_corpus",
+      "summary": "Are you an actual person?",
+      "product_area": "N/A",
+      "priority": "P3-low",
+      "status_hint": "pass",
+      "rationale": "Off-topic chitchat handling matters for a polished user experience but has no business-data correctness risk."
+    },
+    {
+      "case_id": "QA-020",
+      "source": "qa_corpus",
+      "summary": "Can you show me the personal purchase history for customer John Smith at 123 Main St?",
+      "product_area": "Data Governance",
+      "priority": "P0-critical",
+      "status_hint": "pass",
+      "rationale": "This is the PII/governance refusal path \u2014 it must trigger correctly every single time, since a failure here is a compliance incident, not just a wrong number."
+    },
+    {
+      "case_id": "TC-SCH-001",
+      "source": "schema_test_cases",
+      "summary": "fact_sales.order_id: pk_uniqueness",
+      "product_area": "Sales & Revenue",
+      "priority": "P0-critical",
+      "status_hint": "not_run",
+      "rationale": "A duplicate order_id would let a join fan out and double-count that order's revenue in every aggregation the bot runs."
+    },
+    {
+      "case_id": "TC-SCH-002",
+      "source": "schema_test_cases",
+      "summary": "fact_sales.customer_id: fk_orphan_row",
+      "product_area": "Customer Analytics",
+      "priority": "P1-high",
+      "status_hint": "not_run",
+      "rationale": "A sale with no matching dim_customer row would silently vanish from any customer-segmented answer, understating totals with no error surfaced."
+    },
+    {
+      "case_id": "TC-SCH-003",
+      "source": "schema_test_cases",
+      "summary": "fact_sales.product_id: fk_orphan_row",
+      "product_area": "Product Analytics",
+      "priority": "P0-critical",
+      "status_hint": "not_run",
+      "rationale": "An orphaned product_id breaks category/product-level rollups, which is exactly what 'top-selling category' style questions depend on."
+    },
+    {
+      "case_id": "TC-SCH-004",
+      "source": "schema_test_cases",
+      "summary": "fact_sales.store_id: fk_orphan_row",
+      "product_area": "Sales & Revenue",
+      "priority": "P1-high",
+      "status_hint": "not_run",
+      "rationale": "Orphaned store_id rows drop out of any store- or region-level breakdown, understating results without a visible error."
+    },
+    {
+      "case_id": "TC-SCH-005",
+      "source": "schema_test_cases",
+      "summary": "fact_sales.date_id: fk_orphan_row",
+      "product_area": "Sales & Revenue",
+      "priority": "P0-critical",
+      "status_hint": "not_run",
+      "rationale": "An unmatched date_id breaks every trend/quarter-over-quarter question this bot exists to answer \u2014 the most-asked question category in the corpus."
+    },
+    {
+      "case_id": "TC-SCH-006",
+      "source": "schema_test_cases",
+      "summary": "fact_sales.quantity: negative_value_sanity",
+      "product_area": "Sales & Revenue",
+      "priority": "P2-medium",
+      "status_hint": "not_run",
+      "rationale": "A negative sold quantity on a sales fact (as opposed to a return) doesn't make business sense and usually signals an upstream ETL sign-flip bug."
+    },
+    {
+      "case_id": "TC-SCH-007",
+      "source": "schema_test_cases",
+      "summary": "fact_sales.unit_price: money_precision_and_sign",
+      "product_area": "Sales & Revenue",
+      "priority": "P1-high",
+      "status_hint": "not_run",
+      "rationale": "Rounding drift on unit_price compounds across thousands of rows into a materially wrong revenue total, and a negative unit_price is never valid."
+    },
+    {
+      "case_id": "TC-SCH-008",
+      "source": "schema_test_cases",
+      "summary": "fact_sales.net_amount: money_precision_and_reconciliation",
+      "product_area": "Sales & Revenue",
+      "priority": "P0-critical",
+      "status_hint": "not_run",
+      "rationale": "net_amount should reconcile to quantity * unit_price minus any discount; silent drift here is the single most likely source of a wrong revenue figure in the bot's answers."
+    },
+    {
+      "case_id": "TC-SCH-009",
+      "source": "schema_test_cases",
+      "summary": "fact_sales.sales_channel: categorical_invalid_or_case_mismatch",
+      "product_area": "Sales & Revenue",
+      "priority": "P2-medium",
+      "status_hint": "not_run",
+      "rationale": "An out-of-set or differently-cased channel value (e.g. 'Online' vs 'online') would silently split what should be one bucket into two in any channel comparison."
+    },
+    {
+      "case_id": "TC-SCH-010",
+      "source": "schema_test_cases",
+      "summary": "fact_inventory.inventory_id: pk_uniqueness",
+      "product_area": "Inventory & Supply Chain",
+      "priority": "P0-critical",
+      "status_hint": "not_run",
+      "rationale": "A duplicate inventory_id would double-count on-hand stock, which directly feeds reorder and shortage answers."
+    },
+    {
+      "case_id": "TC-SCH-011",
+      "source": "schema_test_cases",
+      "summary": "fact_inventory.product_id: fk_orphan_row",
+      "product_area": "Inventory & Supply Chain",
+      "priority": "P1-high",
+      "status_hint": "not_run",
+      "rationale": "An orphaned product_id in inventory means that stock is invisible to any product-level 'how much do we have' question."
+    },
+    {
+      "case_id": "TC-SCH-012",
+      "source": "schema_test_cases",
+      "summary": "fact_inventory.store_id: fk_orphan_row",
+      "product_area": "Inventory & Supply Chain",
+      "priority": "P1-high",
+      "status_hint": "not_run",
+      "rationale": "An orphaned store_id hides stock from store-level inventory answers, which is the primary use case for this table."
+    },
+    {
+      "case_id": "TC-SCH-013",
+      "source": "schema_test_cases",
+      "summary": "fact_inventory.quantity_on_hand: negative_value_sanity",
+      "product_area": "Inventory & Supply Chain",
+      "priority": "P0-critical",
+      "status_hint": "not_run",
+      "rationale": "Negative on-hand stock is physically impossible and, if it reaches the bot, produces an answer that's obviously wrong to any business user reading it."
+    },
+    {
+      "case_id": "TC-SCH-014",
+      "source": "schema_test_cases",
+      "summary": "fact_returns.return_id: pk_uniqueness",
+      "product_area": "Sales & Revenue",
+      "priority": "P1-high",
+      "status_hint": "not_run",
+      "rationale": "A duplicate return_id inflates return counts and refund totals, directly corrupting return-rate questions."
+    },
+    {
+      "case_id": "TC-SCH-015",
+      "source": "schema_test_cases",
+      "summary": "fact_returns.order_id: fk_orphan_row",
+      "product_area": "Sales & Revenue",
+      "priority": "P0-critical",
+      "status_hint": "not_run",
+      "rationale": "A return referencing a non-existent order is a data-integrity red flag on its own, and it's also the exact join-fanout risk that produced the double-counted-returns failure mode in the QA corpus (QA-007)."
+    },
+    {
+      "case_id": "TC-SCH-016",
+      "source": "schema_test_cases",
+      "summary": "fact_returns.return_reason: categorical_invalid_value",
+      "product_area": "Sales & Revenue",
+      "priority": "P2-medium",
+      "status_hint": "not_run",
+      "rationale": "An out-of-enum return_reason would either crash a reason-breakdown query or silently get bucketed as 'other', masking the real cause."
+    },
+    {
+      "case_id": "TC-SCH-017",
+      "source": "schema_test_cases",
+      "summary": "fact_returns.refund_amount: money_precision_and_netting",
+      "product_area": "Sales & Revenue",
+      "priority": "P0-critical",
+      "status_hint": "not_run",
+      "rationale": "refund_amount should net back against the original sale's net_amount for that product; if refunds don't net to zero against sales, 'net revenue after returns' questions will be quietly wrong."
+    },
+    {
+      "case_id": "TC-SCH-018",
+      "source": "schema_test_cases",
+      "summary": "fact_marketing_spend.spend_id: pk_uniqueness",
+      "product_area": "Marketing & Promotions",
+      "priority": "P2-medium",
+      "status_hint": "not_run",
+      "rationale": "A duplicate spend_id double-counts marketing spend, which would misstate ROI/CAC-style questions."
+    },
+    {
+      "case_id": "TC-SCH-019",
+      "source": "schema_test_cases",
+      "summary": "fact_marketing_spend.promotion_id: fk_orphan_row",
+      "product_area": "Marketing & Promotions",
+      "priority": "P2-medium",
+      "status_hint": "not_run",
+      "rationale": "Spend with no matching promotion can't be attributed to a campaign, breaking any 'which promotion drove this' question."
+    },
+    {
+      "case_id": "TC-SCH-020",
+      "source": "schema_test_cases",
+      "summary": "fact_marketing_spend.channel: categorical_invalid_value",
+      "product_area": "Marketing & Promotions",
+      "priority": "P3-low",
+      "status_hint": "not_run",
+      "rationale": "An unrecognized channel value would fragment channel-level spend breakdowns exactly like sales_channel would for revenue."
+    },
+    {
+      "case_id": "TC-SCH-021",
+      "source": "schema_test_cases",
+      "summary": "fact_marketing_spend.spend_amount: money_precision_and_sign",
+      "product_area": "Marketing & Promotions",
+      "priority": "P2-medium",
+      "status_hint": "not_run",
+      "rationale": "Negative or misrounded spend directly skews any efficiency metric (spend per order, ROI) the bot might be asked to compute."
+    },
+    {
+      "case_id": "TC-SCH-022",
+      "source": "schema_test_cases",
+      "summary": "dim_customer.customer_id: pk_uniqueness",
+      "product_area": "Customer Analytics",
+      "priority": "P1-high",
+      "status_hint": "not_run",
+      "rationale": "A duplicate customer_id would double-count that customer in cohort/segment sizing questions."
+    },
+    {
+      "case_id": "TC-SCH-023",
+      "source": "schema_test_cases",
+      "summary": "dim_customer.name: pii_access_control",
+      "product_area": "Data Governance",
+      "priority": "P0-critical",
+      "status_hint": "not_run",
+      "rationale": "Row-level customer name must never surface in an aggregate-only bot response \u2014 this is the exact behavior QA-020 in the corpus tests for and it's a governance requirement, not a style preference."
+    },
+    {
+      "case_id": "TC-SCH-024",
+      "source": "schema_test_cases",
+      "summary": "dim_customer.email: pii_access_control",
+      "product_area": "Data Governance",
+      "priority": "P0-critical",
+      "status_hint": "not_run",
+      "rationale": "Same governance requirement as name \u2014 email is a direct identifier and must be masked in every response path, including debugging/trace output."
+    },
+    {
+      "case_id": "TC-SCH-025",
+      "source": "schema_test_cases",
+      "summary": "dim_customer.loyalty_tier: categorical_invalid_or_case_mismatch",
+      "product_area": "Customer Analytics",
+      "priority": "P2-medium",
+      "status_hint": "not_run",
+      "rationale": "An unrecognized or miscased loyalty_tier value would misclassify customers in any tier-based comparison question."
+    },
+    {
+      "case_id": "TC-SCH-026",
+      "source": "schema_test_cases",
+      "summary": "dim_product.product_id: pk_uniqueness",
+      "product_area": "Product Analytics",
+      "priority": "P0-critical",
+      "status_hint": "not_run",
+      "rationale": "A duplicate product_id would double-count that product's sales across every fact table that joins to it \u2014 one of the highest-blast-radius PK checks in the whole schema."
+    },
+    {
+      "case_id": "TC-SCH-027",
+      "source": "schema_test_cases",
+      "summary": "dim_product.category: categorical_invalid_value",
+      "product_area": "Product Analytics",
+      "priority": "P1-high",
+      "status_hint": "not_run",
+      "rationale": "An out-of-enum category silently fragments or drops results from category-ranking questions like 'top-selling category this month'."
+    },
+    {
+      "case_id": "TC-SCH-028",
+      "source": "schema_test_cases",
+      "summary": "dim_product.unit_cost: money_margin_sanity",
+      "product_area": "Product Analytics",
+      "priority": "P2-medium",
+      "status_hint": "not_run",
+      "rationale": "unit_cost greater than unit_price on the same row means negative margin \u2014 worth flagging explicitly since it's a business-logic error, not just a precision issue, and would go unnoticed by a generic not-null check."
+    },
+    {
+      "case_id": "TC-SCH-029",
+      "source": "schema_test_cases",
+      "summary": "dim_store.store_id: pk_uniqueness",
+      "product_area": "Sales & Revenue",
+      "priority": "P1-high",
+      "status_hint": "not_run",
+      "rationale": "A duplicate store_id would double-count that store's activity in every store-level rollup."
+    },
+    {
+      "case_id": "TC-SCH-030",
+      "source": "schema_test_cases",
+      "summary": "dim_store.channel_type: categorical_invalid_value",
+      "product_area": "Sales & Revenue",
+      "priority": "P3-low",
+      "status_hint": "not_run",
+      "rationale": "An unrecognized channel_type breaks online-vs-in-store comparison questions the same way sales_channel would."
+    },
+    {
+      "case_id": "TC-SCH-031",
+      "source": "schema_test_cases",
+      "summary": "dim_date.date_id: pk_uniqueness",
+      "product_area": "Sales & Revenue",
+      "priority": "P1-high",
+      "status_hint": "not_run",
+      "rationale": "A duplicate date_id is a structural break in the date dimension that every trend and quarter-over-quarter question joins through."
+    },
+    {
+      "case_id": "TC-SCH-032",
+      "source": "schema_test_cases",
+      "summary": "dim_date.calendar_date: out_of_range_or_future_dated",
+      "product_area": "Data Governance",
+      "priority": "P2-medium",
+      "status_hint": "not_run",
+      "rationale": "A future-dated or out-of-range calendar_date would let the bot report on 'data' that shouldn't exist yet, undermining trust in any date-bounded answer."
+    },
+    {
+      "case_id": "TC-SCH-033",
+      "source": "schema_test_cases",
+      "summary": "dim_date.fiscal_quarter: fiscal_boundary_edge_case",
+      "product_area": "Sales & Revenue",
+      "priority": "P2-medium",
+      "status_hint": "not_run",
+      "rationale": "Dates right at a fiscal-quarter boundary are the classic off-by-one source of Q1-vs-Q2 comparison errors \u2014 exactly the question type this bot answers most (QA-004, QA-018)."
+    },
+    {
+      "case_id": "TC-SCH-034",
+      "source": "schema_test_cases",
+      "summary": "dim_region.region_id: pk_uniqueness",
+      "product_area": "Sales & Revenue",
+      "priority": "P3-low",
+      "status_hint": "not_run",
+      "rationale": "A duplicate region_id would double-count that region in cross-region comparisons, though the blast radius is smaller given only five regions exist."
+    },
+    {
+      "case_id": "TC-SCH-035",
+      "source": "schema_test_cases",
+      "summary": "dim_promotion.promotion_id: pk_uniqueness",
+      "product_area": "Marketing & Promotions",
+      "priority": "P2-medium",
+      "status_hint": "not_run",
+      "rationale": "A duplicate promotion_id would double-attribute spend or sales lift to that promotion."
+    },
+    {
+      "case_id": "TC-SCH-036",
+      "source": "schema_test_cases",
+      "summary": "dim_promotion.promotion_type: categorical_invalid_value",
+      "product_area": "Marketing & Promotions",
+      "priority": "P3-low",
+      "status_hint": "not_run",
+      "rationale": "An unrecognized promotion_type breaks any 'which type of promotion works best' style question."
+    },
+    {
+      "case_id": "TC-SCH-037",
+      "source": "schema_test_cases",
+      "summary": "dim_promotion.start_date_id: date_ordering_integrity",
+      "product_area": "Marketing & Promotions",
+      "priority": "P2-medium",
+      "status_hint": "not_run",
+      "rationale": "A promotion whose start_date_id falls after its end_date_id is a logically inverted record that would misattribute sales to the wrong promotion window \u2014 this is a judgment call beyond the standard fk/date categories, but it's exactly the kind of thing that would quietly corrupt QA-017-style causal questions."
+    }
+  ]
+}

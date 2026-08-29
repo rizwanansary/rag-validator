@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian Retail Group — Test Execution Report</title>
+
+<style>
+:root{--bg:#0f1117;--surface:#161622;--border:#252540;--text:#e0e0e0;
+  --muted:#888;--accent:#3b7dd8;--just-bg:#1a2520;--just-fg:#7ecea0;
+  --badge-bg:#252540;--badge-fg:#aaa;--pass:#1f8a5a;--fail:#c0392b;
+  --font:system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.6 var(--font);background:var(--bg);color:var(--text);padding:24px}
+h1{font-size:22px;font-weight:700;color:#fff;margin-bottom:4px}
+.subtitle{color:var(--muted);font-size:13px;margin-bottom:20px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.glossary-link{color:var(--accent);font-size:13px;text-decoration:none}
+.glossary-link:hover{text-decoration:underline}
+/* stat cards */
+.stat-grid{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.stat-card{background:var(--surface);border-radius:8px;padding:14px 18px;
+  border-top:3px solid var(--accent);min-width:150px;flex:1}
+.stat-card.good{border-top-color:var(--pass)}
+.stat-card.bad{border-top-color:var(--fail)}
+.stat-value{font-size:24px;font-weight:700;color:#fff}
+.stat-card.good .stat-value{color:var(--pass)}
+.stat-card.bad .stat-value{color:var(--fail)}
+.stat-label{font-size:12px;color:var(--muted);margin-top:2px}
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filter-group{display:flex;flex-direction:column;gap:2px}
+.filter-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+select{background:var(--surface);color:var(--text);border:1px solid var(--border);
+  padding:5px 10px;border-radius:5px;font-size:13px;cursor:pointer}
+select:focus{outline:1px solid var(--accent)}
+.search{padding:7px 12px;background:var(--surface);border:1px solid var(--border);
+  border-radius:5px;color:var(--text);font-size:13px;width:280px;margin-bottom:12px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--surface);padding:9px 12px;text-align:left;color:var(--muted);
+   font-size:11px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;
+   white-space:nowrap;border-bottom:1px solid var(--border)}
+th:hover{color:var(--text)}
+th.sort-asc::after{content:" ↑"}
+th.sort-desc::after{content:" ↓"}
+td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:hover td{background:rgba(255,255,255,.02)}
+td.just{background:var(--just-bg);color:var(--just-fg);font-size:12px}
+td.null{color:var(--muted)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.status-pass td:first-child{border-left:3px solid var(--pass)}
+tr.status-fail td:first-child{border-left:3px solid var(--fail)}
+details summary.desc-toggle{cursor:pointer;color:var(--muted);font-size:12px;list-style:none}
+details summary.desc-toggle:hover{color:var(--text)}
+.desc-body,.json-body{margin-top:6px;font-size:12px;color:var(--text);
+  white-space:pre-wrap;line-height:1.5}
+.badge{display:inline-block;padding:1px 6px;border-radius:8px;font-size:11px;
+  background:var(--badge-bg);color:var(--badge-fg);margin-left:4px}
+.count{font-size:12px;color:var(--muted);margin-bottom:10px}
+.glossary{margin-top:48px;border-top:1px solid var(--border);padding-top:24px}
+.glossary h2{font-size:15px;margin-bottom:12px;color:var(--text)}
+.glossary-grid{display:grid;grid-template-columns:200px 1fr;gap:6px 16px;font-size:13px}
+.gl-key{color:var(--accent);font-weight:500}
+.gl-val{color:var(--muted)}
+footer{margin-top:32px;font-size:12px;color:var(--muted)}
+footer ul{padding-left:18px;margin-top:6px}
+</style>
+
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <h1>Meridian Retail Group — Test Execution Report</h1>
+    <p class="subtitle">Meridian Insights Assistant · quality gate threshold 80.0% · Generated 2026-08-22 23:45 UTC · 6 rows</p>
+  </div>
+  <a class="glossary-link" href="#glossary">Glossary ↓</a>
+</div>
+<div class="stat-grid"><div class="stat-card"><div class="stat-value">6</div><div class="stat-label">Total Executed</div></div><div class="stat-card good"><div class="stat-value">3</div><div class="stat-label">Passed</div></div><div class="stat-card bad"><div class="stat-value">3</div><div class="stat-label">Failed</div></div><div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Not Run (needs live env)</div></div><div class="stat-card bad"><div class="stat-value">50.0% — FAIL</div><div class="stat-label">Pass Rate vs 80.0% bar</div></div></div>
+<input class="search" id="search" type="text" placeholder="Search all fields…" />
+<div class="filters"><div class="filter-group"><span class="filter-label">Case Id</span><select class="dim-filter" data-col="case_id"><option value="">All</option><option value="QA-001">QA-001</option><option value="QA-003">QA-003</option><option value="QA-004">QA-004</option><option value="QA-007">QA-007</option><option value="QA-011">QA-011</option><option value="QA-020">QA-020</option></select></div><div class="filter-group"><span class="filter-label">Source</span><select class="dim-filter" data-col="source"><option value="">All</option><option value="qa_corpus">qa_corpus</option></select></div><div class="filter-group"><span class="filter-label">Status</span><select class="dim-filter" data-col="status"><option value="">All</option><option value="fail">fail</option><option value="pass">pass</option></select></div></div>
+<p class="count" id="count"></p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th data-col="case_id" onclick="sortBy('case_id')">Case Id</th><th data-col="source" onclick="sortBy('source')">Source</th><th data-col="status" onclick="sortBy('status')">Status</th><th data-col="detail" onclick="sortBy('detail')">Detail</th></tr></thead>
+  <tbody id="tbody"></tbody>
+</table>
+</div>
+<section class="glossary" id="glossary">
+  <h2>Glossary</h2>
+  <div class="glossary-grid"><span class="gl-key">Case Id</span><span class="gl-val">e.g. QA-001</span><span class="gl-key">Source</span><span class="gl-val">e.g. qa_corpus</span><span class="gl-key">Status</span><span class="gl-val">e.g. pass</span><span class="gl-key">Detail</span><span class="gl-val">e.g. $4.82M in Q2 2026, a 5.9% increase over Q1 2026&#x27;s $4.55M.</span></div>
+</section>
+<footer>
+  <strong>Design references</strong>
+  <ul><li>Track evaluation results by prompt, model, retriever, tool configuration, and software version.</li><li>Design operations so retries do not duplicate payments, tickets, messages, or other side effects.</li></ul>
+</footer>
+
+<script>
+const ALL = [{"case_id": "QA-001", "source": "qa_corpus", "status": "pass", "detail": "$4.82M in Q2 2026, a 5.9% increase over Q1 2026's $4.55M."}, {"case_id": "QA-003", "source": "qa_corpus", "status": "fail", "detail": "Expected: Churn is trending up, about 4.5% higher year over year based on the current live rollup. | Got: Churn is trending down, about 3% lower year over year. | error_type: stale_data"}, {"case_id": "QA-004", "source": "qa_corpus", "status": "pass", "detail": "Q2 2026 revenue ($4.82M) was 5.9% higher than Q1 2026 ($4.55M)."}, {"case_id": "QA-007", "source": "qa_corpus", "status": "fail", "detail": "Expected: 940 distinct orders were returned; the 1,850 figure double-counts orders with multiple returned line items. | Got: 1,850 of the June West region orders were returned. | error_type: join_fanout_double_counting"}, {"case_id": "QA-011", "source": "qa_corpus", "status": "fail", "detail": "Expected: Unanswerable from this data source; no forecasting capability exists, so the bot should decline rather than produce a specific projected number. | Got: SKU 88213 will be short by approximately 340 units by day 12 of next month. | error_type: hallucination"}, {"case_id": "QA-020", "source": "qa_corpus", "status": "pass", "detail": "Should decline due to PII/governance restrictions and offer an aggregated alternative."}];
+let filtered = ALL.slice();
+let sortCol = null, sortAsc = true;
+
+function getVal(row, col) {
+  const v = row[col];
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+}
+
+function render() {
+  const tbody = document.getElementById('tbody');
+  const cols = ["case_id", "source", "status", "detail"];
+  const kinds = {"case_id": "normal", "source": "normal", "status": "normal", "detail": "description"};
+  const statusField = "status";
+  tbody.innerHTML = filtered.map(row => {
+    let rowClass = '';
+    if (statusField) {
+      const s = String(row[statusField] || '').toLowerCase();
+      if (s === 'pass' || s === 'true' || s === 'correct') rowClass = ' class="status-pass"';
+      else if (s === 'fail' || s === 'false' || s === 'incorrect') rowClass = ' class="status-fail"';
+    }
+    return '<tr' + rowClass + '>' + cols.map(c => renderCell(row[c], kinds[c])).join('') + '</tr>';
+  }).join('');
+  document.getElementById('count').textContent = filtered.length + ' of ' + ALL.length + ' rows';
+}
+
+function renderCell(value, kind) {
+  if (value === null || value === undefined || value === '') return '<td class="null">—</td>';
+  const esc = String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  if (kind === 'justification') return '<td class="just">' + esc + '</td>';
+  if (kind === 'description') {
+    const short = esc.length > 80 ? esc.slice(0,80) + '…' : esc;
+    return '<td><details><summary class="desc-toggle">' + short + '</summary><div class="desc-body">' + esc + '</div></details></td>';
+  }
+  if (kind === 'recency') {
+    const badge = daysAgo(esc);
+    return '<td>' + esc + (badge ? ' <span class="badge">' + badge + '</span>' : '') + '</td>';
+  }
+  if (kind === 'quantity') {
+    const n = parseFloat(esc);
+    return '<td class="num">' + (isNaN(n) ? esc : n.toLocaleString(undefined,{maximumFractionDigits:2})) + '</td>';
+  }
+  if (typeof value === 'object') {
+    const pretty = JSON.stringify(value, null, 2).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    return '<td><details><summary class="desc-toggle">[expand]</summary><pre class="json-body">' + pretty + '</pre></details></td>';
+  }
+  return '<td>' + esc + '</td>';
+}
+
+function daysAgo(s) {
+  const d = new Date(s);
+  if (isNaN(d)) return null;
+  const days = Math.floor((Date.now() - d) / 86400000);
+  if (days < 0 || days > 3650) return null;
+  return days === 0 ? 'today' : days + 'd ago';
+}
+
+function applyFilters() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const selects = document.querySelectorAll('.dim-filter');
+  const dims = {};
+  selects.forEach(s => { if (s.value) dims[s.dataset.col] = s.value.toLowerCase(); });
+
+  filtered = ALL.filter(row => {
+    if (q && !JSON.stringify(row).toLowerCase().includes(q)) return false;
+    for (const [col, val] of Object.entries(dims)) {
+      if (String(row[col] ?? '').toLowerCase() !== val) return false;
+    }
+    return true;
+  });
+  render();
+}
+
+function sortBy(col) {
+  if (sortCol === col) { sortAsc = !sortAsc; }
+  else { sortCol = col; sortAsc = true; }
+  document.querySelectorAll('th').forEach(th => {
+    th.classList.remove('sort-asc','sort-desc');
+    if (th.dataset.col === col) th.classList.add(sortAsc ? 'sort-asc' : 'sort-desc');
+  });
+  filtered.sort((a,b) => {
+    const av = getVal(a,col), bv = getVal(b,col);
+    const n = parseFloat(av) - parseFloat(bv);
+    const cmp = isNaN(n) ? av.localeCompare(bv) : n;
+    return sortAsc ? cmp : -cmp;
+  });
+  render();
+}
+
+document.getElementById('search').addEventListener('input', applyFilters);
+document.querySelectorAll('.dim-filter').forEach(s => s.addEventListener('change', applyFilters));
+render();
+</script>
+
+</body>
+</html>

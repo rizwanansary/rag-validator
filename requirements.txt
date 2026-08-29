@@ -1,0 +1,11 @@
+pyyaml>=6.0
+claude-agent-sdk>=0.1.0
+
+# Setup (one-time, outside pip):
+#   npm install -g @anthropic-ai/claude-code
+#   claude setup-token
+#   export CLAUDE_CODE_OAUTH_TOKEN="<printed token>"
+#
+# Make sure ANTHROPIC_API_KEY is NOT set in this environment — it silently
+# overrides CLAUDE_CODE_OAUTH_TOKEN and bills API credits instead of your
+# Claude subscription.

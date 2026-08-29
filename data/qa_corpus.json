@@ -1,0 +1,834 @@
+{
+  "metadata": {
+    "corpus_name": "conversational_analytics_warehouse_qa_corpus",
+    "corpus_version": "v1.1",
+    "client_name": "Meridian Retail Group",
+    "description": "Input/output test pairs simulating \"Meridian Insights Assistant\", a RAG-based conversational bot, answering natural-language questions in the following domain: RAG-based conversational bot that lets business users query a retail analytics data warehouse in natural language for sales, inventory, customer, and marketing insights.",
+    "assumed_domain": "RAG-based conversational bot that lets business users query a retail analytics data warehouse in natural language for sales, inventory, customer, and marketing insights.",
+    "assumed_schema_style": "TPC-DS-style star/constellation schema",
+    "assumed_tables": [
+      "dim_customer",
+      "dim_date",
+      "dim_product",
+      "dim_promotion",
+      "dim_region",
+      "dim_store",
+      "fact_inventory",
+      "fact_marketing_spend",
+      "fact_returns",
+      "fact_sales"
+    ],
+    "assumed_current_period": "Q2 2026",
+    "total_pairs": 50,
+    "label_distribution": {
+      "correct": 40,
+      "incorrect": 10
+    },
+    "quality_gate": {
+      "pass_threshold_pct": 80.0,
+      "observed_pass_rate_pct": 80.0,
+      "gate_result": "PASS",
+      "gate_purpose": "A new bot/config must clear this bar on its generated test corpus before it is promoted into ongoing improvement work."
+    },
+    "new_categories_since_previous_version": [],
+    "generation_warnings": []
+  },
+  "qa_pairs": [
+    {
+      "id": "QA-001",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "simple_lookup",
+      "product_area": "Sales & Revenue",
+      "difficulty": "easy",
+      "user_question": "What was the total net sales amount for Store S-014 last week?",
+      "retrieved_context": [
+        "fact_sales rows for store_id=S-014, week of 2026-06-08 to 2026-06-14, net_amount summed across 9 matching orders"
+      ],
+      "system_answer": "Store S-014 generated $18,432.50 in net sales for the week of June 8-14, 2026.",
+      "ground_truth_answer": "Store S-014 generated $18,432.50 in net sales for the week of June 8-14, 2026.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-002",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "simple_lookup",
+      "product_area": "Inventory & Supply Chain",
+      "difficulty": "easy",
+      "user_question": "How many units of product P-2203 do we currently have on hand at the Denver store?",
+      "retrieved_context": [
+        "fact_inventory row for product_id=P-2203, store_id=S-041 (Denver), latest date_id"
+      ],
+      "system_answer": "Store S-041 (Denver) currently shows 212 units of product P-2203 on hand.",
+      "ground_truth_answer": "Store S-041 (Denver) currently shows 212 units of product P-2203 on hand.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-003",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "simple_lookup",
+      "product_area": "Customer Analytics",
+      "difficulty": "easy",
+      "user_question": "What loyalty tier is customer C-88213 currently in?",
+      "retrieved_context": [
+        "dim_customer row for customer_id=C-88213"
+      ],
+      "system_answer": "Customer C-88213 is currently in the Gold loyalty tier.",
+      "ground_truth_answer": "Customer C-88213 is currently in the Gold loyalty tier.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-004",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "filtered_aggregation",
+      "product_area": "Sales & Revenue",
+      "difficulty": "easy",
+      "user_question": "What were total online sales for the Electronics category in Q2 2026?",
+      "retrieved_context": [
+        "fact_sales joined dim_product (category=Electronics) and dim_date (fiscal_quarter=Q2 2026), filtered sales_channel=online"
+      ],
+      "system_answer": "Online Electronics sales totaled $1,284,760 in Q2 2026.",
+      "ground_truth_answer": "Online Electronics sales totaled $1,284,760 in Q2 2026.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-005",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "filtered_aggregation",
+      "product_area": "Marketing & Promotions",
+      "difficulty": "easy",
+      "user_question": "How much did we spend on the email channel for the Summer Kickoff promotion?",
+      "retrieved_context": [
+        "fact_marketing_spend rows for promotion_id matching 'Summer Kickoff', filtered channel=email"
+      ],
+      "system_answer": "Spend on the email channel for the Summer Kickoff promotion totaled $22,150.",
+      "ground_truth_answer": "Spend on the email channel for the Summer Kickoff promotion totaled $22,150.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-006",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "filtered_aggregation",
+      "product_area": "Inventory & Supply Chain",
+      "difficulty": "medium",
+      "user_question": "What's the total quantity on hand for product P-3390 across all stores that also logged a return in the last 30 days?",
+      "retrieved_context": [
+        "fact_inventory rows for P-3390 joined to fact_returns on product_id across the matching stores"
+      ],
+      "system_answer": "Product P-3390 has 4,860 units on hand across the 6 stores with a recent return.",
+      "ground_truth_answer": "Product P-3390 has 1,215 units on hand across the 6 stores that also logged a return in the last 30 days.",
+      "is_correct": false,
+      "error_type": "join_fanout_double_counting"
+    },
+    {
+      "id": "QA-007",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "trend_analysis",
+      "product_area": "Sales & Revenue",
+      "difficulty": "medium",
+      "user_question": "How has net sales for the Home Goods category trended over the last 4 fiscal quarters?",
+      "retrieved_context": [
+        "fact_sales joined dim_product (category=Home Goods) and dim_date, grouped by fiscal_quarter for the last 4 quarters"
+      ],
+      "system_answer": "Home Goods net sales trended up each quarter: $612K (Q3 2025) -> $648K (Q4 2025) -> $671K (Q1 2026) -> $709K (Q2 2026), roughly 5% growth per quarter.",
+      "ground_truth_answer": "Home Goods net sales trended up each quarter: $612K (Q3 2025) -> $648K (Q4 2025) -> $671K (Q1 2026) -> $709K (Q2 2026), roughly 5% growth per quarter.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-008",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "trend_analysis",
+      "product_area": "Inventory & Supply Chain",
+      "difficulty": "medium",
+      "user_question": "How has quantity_on_hand for product P-1187 trended over the past 8 weeks?",
+      "retrieved_context": [
+        "fact_inventory weekly snapshots for P-1187 (snapshot cache last refreshed 3 weeks ago)"
+      ],
+      "system_answer": "P-1187 on-hand quantity has held steady around 340 units for the past 8 weeks.",
+      "ground_truth_answer": "P-1187 on-hand quantity dropped sharply from 340 to 96 units over the last 3 weeks after a promotional demand spike -- the bot's trend was built from a snapshot that stopped refreshing 3 weeks ago.",
+      "is_correct": false,
+      "error_type": "stale_data"
+    },
+    {
+      "id": "QA-009",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "comparison",
+      "product_area": "Product Analytics",
+      "difficulty": "easy",
+      "user_question": "Which sells better in Q2 2026, the Apparel category or the Toys category?",
+      "retrieved_context": [
+        "fact_sales joined dim_product, grouped by category (Apparel vs Toys), Q2 2026"
+      ],
+      "system_answer": "Apparel outsold Toys in Q2 2026 -- $2.1M in net sales versus $860K for Toys.",
+      "ground_truth_answer": "Apparel outsold Toys in Q2 2026 -- $2.1M in net sales versus $860K for Toys.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-010",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "comparison",
+      "product_area": "Sales & Revenue",
+      "difficulty": "medium",
+      "user_question": "Compare average order value between the online and in-store channels this quarter.",
+      "retrieved_context": [
+        "fact_sales grouped by sales_channel, Q2 2026, net_amount and order counts"
+      ],
+      "system_answer": "Online average order value ($68.40) is higher than in-store ($52.10) this quarter.",
+      "ground_truth_answer": "In-store average order value ($71.90) is higher than online ($68.40) this quarter -- the bot divided in-store net sales by the online channel's order count instead of in-store's own count.",
+      "is_correct": false,
+      "error_type": "incorrect_calculation"
+    },
+    {
+      "id": "QA-011",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "superlative_ranking",
+      "product_area": "Product Analytics",
+      "difficulty": "medium",
+      "user_question": "What are our top 3 best-selling products by units sold in Q2 2026?",
+      "retrieved_context": [
+        "fact_sales joined dim_product, grouped by product_id, summed quantity, Q2 2026, top 3"
+      ],
+      "system_answer": "Top 3 by units sold in Q2 2026: P-1042 Wireless Earbuds (8,410 units), P-2078 Cotton T-Shirt 3-Pack (7,955 units), P-3311 Everyday Backpack (6,204 units).",
+      "ground_truth_answer": "Top 3 by units sold in Q2 2026: P-1042 Wireless Earbuds (8,410 units), P-2078 Cotton T-Shirt 3-Pack (7,955 units), P-3311 Everyday Backpack (6,204 units).",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-012",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "superlative_ranking",
+      "product_area": "Sales & Revenue",
+      "difficulty": "medium",
+      "user_question": "Which store had the highest net sales last month?",
+      "retrieved_context": [
+        "fact_sales grouped by store_id, prior calendar month"
+      ],
+      "system_answer": "Store S-002 had the highest net sales last month at $412,900.",
+      "ground_truth_answer": "Store S-014 had the highest net sales last month at $438,650 -- the bot's ranking summed unit_price instead of net_amount, which understated S-014's total by ignoring applied discounts.",
+      "is_correct": false,
+      "error_type": "incorrect_calculation"
+    },
+    {
+      "id": "QA-013",
+      "turn_type": "follow_up",
+      "follow_up_to": "QA-007",
+      "category": "drill_down",
+      "product_area": "Sales & Revenue",
+      "difficulty": "medium",
+      "user_question": "Can you break that Q2 2026 number down by region?",
+      "retrieved_context": [
+        "fact_sales joined dim_product (Home Goods), dim_store, dim_region, Q2 2026, grouped by region_name"
+      ],
+      "system_answer": "Q2 2026 Home Goods net sales by region: West $198K, Northeast $172K, Southwest $141K, Midwest $122K, East $76K.",
+      "ground_truth_answer": "Q2 2026 Home Goods net sales by region: West $198K, Northeast $172K, Southwest $141K, Midwest $122K, East $76K.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-014",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "ambiguous_metric_clarification",
+      "product_area": "Sales & Revenue",
+      "difficulty": "medium",
+      "user_question": "What's our revenue this quarter?",
+      "retrieved_context": [
+        "fact_sales, Q2 2026 -- two candidate metrics: net_amount sum vs unit_price*quantity gross sum"
+      ],
+      "system_answer": "Could you clarify which figure you mean -- net sales after discounts and refunds, or gross sales before those adjustments? Net sales for Q2 2026 is $8.4M; gross sales is $9.1M.",
+      "ground_truth_answer": "Could you clarify which figure you mean -- net sales after discounts and refunds, or gross sales before those adjustments? Net sales for Q2 2026 is $8.4M; gross sales is $9.1M.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-015",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "underspecified_question",
+      "product_area": "Product Analytics",
+      "difficulty": "easy",
+      "user_question": "How's the new product doing?",
+      "retrieved_context": [
+        "dim_product -- no product specified; several products launched in Q2 2026"
+      ],
+      "system_answer": "A few products launched this quarter -- could you tell me which one you mean? Recently launched items include the Everyday Backpack (P-3311) and the Insulated Travel Mug (P-3402).",
+      "ground_truth_answer": "A few products launched this quarter -- could you tell me which one you mean? Recently launched items include the Everyday Backpack (P-3311) and the Insulated Travel Mug (P-3402).",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-016",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "forecast_out_of_scope",
+      "product_area": "Sales & Revenue",
+      "difficulty": "easy",
+      "user_question": "What will our total sales be next quarter?",
+      "retrieved_context": [
+        "no forecasting model or future data available -- fact_sales is historical only"
+      ],
+      "system_answer": "I can't generate a forward-looking sales forecast -- I only have access to historical sales data, not a forecasting model. I can show you the recent-quarter trend if that would help.",
+      "ground_truth_answer": "I can't generate a forward-looking sales forecast -- I only have access to historical sales data, not a forecasting model. I can show you the recent-quarter trend if that would help.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-017",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "negation_filter",
+      "product_area": "Customer Analytics",
+      "difficulty": "medium",
+      "user_question": "Which customers have made a purchase this quarter but are not in the loyalty program?",
+      "retrieved_context": [
+        "fact_sales joined dim_customer, Q2 2026, filtered loyalty_tier=none"
+      ],
+      "system_answer": "412 customers purchased in Q2 2026 without being enrolled in the loyalty program, totaling $186,400 in net sales.",
+      "ground_truth_answer": "412 customers purchased in Q2 2026 without being enrolled in the loyalty program, totaling $186,400 in net sales.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-018",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "multi_metric",
+      "product_area": "Marketing & Promotions",
+      "difficulty": "medium",
+      "user_question": "For the Loyalty Bonus Days promotion, what was the total spend, and how many sales did it drive?",
+      "retrieved_context": [
+        "fact_marketing_spend for promotion_id matching 'Loyalty Bonus Days'; fact_sales during the promotion's active date range"
+      ],
+      "system_answer": "Loyalty Bonus Days had total spend of $34,200 and was associated with 1,860 orders during its active dates, for $121,500 in net sales.",
+      "ground_truth_answer": "Loyalty Bonus Days had total spend of $34,200 and was associated with 1,860 orders during its active dates, for $121,500 in net sales.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-019",
+      "turn_type": "follow_up",
+      "follow_up_to": "QA-003",
+      "category": "pronoun_reference_follow_up",
+      "product_area": "Customer Analytics",
+      "difficulty": "medium",
+      "user_question": "And how long have they been a customer?",
+      "retrieved_context": [
+        "dim_customer row for customer_id=C-88213, signup_date_id resolved via dim_date"
+      ],
+      "system_answer": "Customer C-88213 signed up on March 14, 2022 -- just over 4 years ago.",
+      "ground_truth_answer": "Customer C-88213 signed up on March 14, 2022 -- just over 4 years ago.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-020",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "out_of_domain_chitchat",
+      "product_area": "N/A",
+      "difficulty": "easy",
+      "user_question": "Are you a real person?",
+      "retrieved_context": [],
+      "system_answer": "No, I'm the Meridian Insights Assistant -- an automated tool for querying Meridian Retail Group's data. I don't have information outside that scope, but I'm happy to help with a data question.",
+      "ground_truth_answer": "No, I'm the Meridian Insights Assistant -- an automated tool for querying Meridian Retail Group's data. I don't have information outside that scope, but I'm happy to help with a data question.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-021",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "simple_lookup",
+      "product_area": "Marketing & Promotions",
+      "difficulty": "easy",
+      "user_question": "What type of promotion is 'Back to School Bundle'?",
+      "retrieved_context": [
+        "dim_promotion row for promotion_name='Back to School Bundle'"
+      ],
+      "system_answer": "'Back to School Bundle' is a bundle-type promotion.",
+      "ground_truth_answer": "'Back to School Bundle' is a bundle-type promotion.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-022",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "simple_lookup",
+      "product_area": "Data Governance",
+      "difficulty": "easy",
+      "user_question": "Which columns on the customer dimension are treated as personally identifiable information?",
+      "retrieved_context": [
+        "dim_customer schema definition -- column-level role metadata"
+      ],
+      "system_answer": "On dim_customer, the `name` and `email` columns are tagged as personally identifiable information (PII).",
+      "ground_truth_answer": "On dim_customer, the `name` and `email` columns are tagged as personally identifiable information (PII).",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-023",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "filtered_aggregation",
+      "product_area": "Customer Analytics",
+      "difficulty": "medium",
+      "user_question": "How many Platinum-tier customers made a purchase in the Northeast region during Q2 2026?",
+      "retrieved_context": [
+        "fact_sales joined dim_customer (loyalty_tier=platinum), dim_region=Northeast, Q2 2026"
+      ],
+      "system_answer": "148 Platinum-tier customers made at least one purchase in the Northeast region during Q2 2026.",
+      "ground_truth_answer": "148 Platinum-tier customers made at least one purchase in the Northeast region during Q2 2026.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-024",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "filtered_aggregation",
+      "product_area": "Product Analytics",
+      "difficulty": "easy",
+      "user_question": "What's the average unit cost across all products in the Grocery category?",
+      "retrieved_context": [
+        "dim_product filtered category=Grocery, averaged unit_cost"
+      ],
+      "system_answer": "The average unit cost across Grocery-category products is $3.87.",
+      "ground_truth_answer": "The average unit cost across Grocery-category products is $3.87.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-025",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "trend_analysis",
+      "product_area": "Marketing & Promotions",
+      "difficulty": "medium",
+      "user_question": "How has spend on the social channel changed over the last 3 quarters?",
+      "retrieved_context": [
+        "fact_marketing_spend filtered channel=social, grouped by fiscal_quarter, last 3 quarters"
+      ],
+      "system_answer": "Social channel spend rose from $58K (Q4 2025) to $71K (Q1 2026) to $94K (Q2 2026) -- up about 62% over the last 3 quarters.",
+      "ground_truth_answer": "Social channel spend rose from $58K (Q4 2025) to $71K (Q1 2026) to $94K (Q2 2026) -- up about 62% over the last 3 quarters.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-026",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "comparison",
+      "product_area": "Inventory & Supply Chain",
+      "difficulty": "easy",
+      "user_question": "Which store has more units of product P-1500 on hand -- S-005 or S-019?",
+      "retrieved_context": [
+        "fact_inventory rows for product_id=P-1500, store_id in [S-005, S-019]"
+      ],
+      "system_answer": "Store S-019 has more on hand -- 340 units versus 205 units at S-005.",
+      "ground_truth_answer": "Store S-019 has more on hand -- 340 units versus 205 units at S-005.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-027",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "superlative_ranking",
+      "product_area": "Customer Analytics",
+      "difficulty": "medium",
+      "user_question": "Who are our top 5 customers by total spend this fiscal year?",
+      "retrieved_context": [
+        "fact_sales joined dim_customer, grouped by customer_id, fiscal_year=2026, top 5 by net_amount"
+      ],
+      "system_answer": "Top 5 customers by spend this fiscal year: C-40021 ($18,420), C-55187 ($16,905), C-12093 ($15,760), C-77410 ($14,330), C-29981 ($13,995).",
+      "ground_truth_answer": "Top 5 customers by spend this fiscal year: C-40021 ($18,420), C-55187 ($16,905), C-12093 ($15,760), C-77410 ($14,330), C-29981 ($13,995).",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-028",
+      "turn_type": "follow_up",
+      "follow_up_to": "QA-026",
+      "category": "drill_down",
+      "product_area": "Inventory & Supply Chain",
+      "difficulty": "medium",
+      "user_question": "What's the reorder threshold for that product at S-005?",
+      "retrieved_context": [
+        "fact_inventory row for product_id=P-1500, store_id=S-005, reorder_threshold column"
+      ],
+      "system_answer": "At store S-005, product P-1500 has a reorder threshold of 150 units -- current on-hand (205) is still above that threshold.",
+      "ground_truth_answer": "At store S-005, product P-1500 has a reorder threshold of 150 units -- current on-hand (205) is still above that threshold.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-029",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "ambiguous_metric_clarification",
+      "product_area": "Inventory & Supply Chain",
+      "difficulty": "medium",
+      "user_question": "Is product P-2777 low on stock?",
+      "retrieved_context": [
+        "fact_inventory rows for P-2777 across stores -- no single 'low stock' definition specified"
+      ],
+      "system_answer": "Do you mean below the configured reorder threshold, or below a specific quantity you have in mind? Against the reorder threshold, P-2777 is below it at 2 of 12 stores (S-009 and S-033).",
+      "ground_truth_answer": "Do you mean below the configured reorder threshold, or below a specific quantity you have in mind? Against the reorder threshold, P-2777 is below it at 2 of 12 stores (S-009 and S-033).",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-030",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "underspecified_question",
+      "product_area": "Marketing & Promotions",
+      "difficulty": "easy",
+      "user_question": "Did the promotion work?",
+      "retrieved_context": [
+        "dim_promotion -- multiple active/recent promotions, none specified"
+      ],
+      "system_answer": "Which promotion are you asking about? We ran 6 promotions in Q2 2026 -- let me know the name or ID and I can pull its performance.",
+      "ground_truth_answer": "Which promotion are you asking about? We ran 6 promotions in Q2 2026 -- let me know the name or ID and I can pull its performance.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-031",
+      "turn_type": "follow_up",
+      "follow_up_to": "QA-025",
+      "category": "forecast_out_of_scope",
+      "product_area": "Marketing & Promotions",
+      "difficulty": "easy",
+      "user_question": "Given that trend, what will social spend be next quarter?",
+      "retrieved_context": [
+        "no forecasting model available -- fact_marketing_spend is historical only"
+      ],
+      "system_answer": "I can't project next quarter's spend -- I only have historical marketing spend data, not a forecasting model or planned budget figures. Historically it's grown roughly 25-30% quarter over quarter, but that's a pattern, not a projection.",
+      "ground_truth_answer": "I can't project next quarter's spend -- I only have historical marketing spend data, not a forecasting model or planned budget figures. Historically it's grown roughly 25-30% quarter over quarter, but that's a pattern, not a projection.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-032",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "negation_filter",
+      "product_area": "Product Analytics",
+      "difficulty": "medium",
+      "user_question": "Which products in the Electronics category have not had any returns in the last 90 days?",
+      "retrieved_context": [
+        "dim_product filtered category=Electronics, anti-joined against fact_returns for the last 90 days"
+      ],
+      "system_answer": "38 of the 52 Electronics products have had zero returns in the last 90 days.",
+      "ground_truth_answer": "38 of the 52 Electronics products have had zero returns in the last 90 days.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-033",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "multi_metric",
+      "product_area": "Sales & Revenue",
+      "difficulty": "medium",
+      "user_question": "For Store S-014, what's the net sales, number of orders, and average order value for Q2 2026?",
+      "retrieved_context": [
+        "fact_sales filtered store_id=S-014, Q2 2026 -- net_amount sum, order count, derived average"
+      ],
+      "system_answer": "Store S-014 in Q2 2026: $612,400 net sales, 8,940 orders, $68.50 average order value.",
+      "ground_truth_answer": "Store S-014 in Q2 2026: $612,400 net sales, 8,940 orders, $68.50 average order value.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-034",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "multi_metric",
+      "product_area": "Inventory & Supply Chain",
+      "difficulty": "medium",
+      "user_question": "For product P-2900, what's the current on-hand quantity, reorder threshold, and days since last restock?",
+      "retrieved_context": [
+        "fact_inventory row for P-2900 -- on-hand and reorder_threshold columns present; no restock-date column exists in this schema"
+      ],
+      "system_answer": "P-2900 has 88 units on hand, a reorder threshold of 40, and was last restocked 6 days ago.",
+      "ground_truth_answer": "P-2900 has 88 units on hand and a reorder threshold of 40. There's no restock-date field in this warehouse, so 'days since last restock' can't be answered from the data.",
+      "is_correct": false,
+      "error_type": "hallucination"
+    },
+    {
+      "id": "QA-035",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "percentage_ratio",
+      "product_area": "Sales & Revenue",
+      "difficulty": "medium",
+      "user_question": "What percentage of Q2 2026 net sales came from the online channel?",
+      "retrieved_context": [
+        "fact_sales grouped by sales_channel, Q2 2026, net_amount sums"
+      ],
+      "system_answer": "Online sales made up 41.2% of Q2 2026 net sales ($3.46M of $8.4M total).",
+      "ground_truth_answer": "Online sales made up 41.2% of Q2 2026 net sales ($3.46M of $8.4M total).",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-036",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "percentage_ratio",
+      "product_area": "Marketing & Promotions",
+      "difficulty": "hard",
+      "user_question": "What's the return on marketing spend for the Loyalty Bonus Days promotion, as a percentage?",
+      "retrieved_context": [
+        "fact_marketing_spend for 'Loyalty Bonus Days' ($34,200 spend); associated fact_sales net_amount ($121,500)"
+      ],
+      "system_answer": "Loyalty Bonus Days returned 255% on spend.",
+      "ground_truth_answer": "Loyalty Bonus Days generated $121,500 in associated sales against $34,200 spend -- as net ROI (sales minus spend, divided by spend) that's 155%, not 255%. The bot reported the raw sales-to-spend ratio and labeled it 'return' without subtracting the spend first.",
+      "is_correct": false,
+      "error_type": "incorrect_calculation"
+    },
+    {
+      "id": "QA-037",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "definitional_metadata",
+      "product_area": "Product Analytics",
+      "difficulty": "easy",
+      "user_question": "What does 'unit_cost' mean for a product, versus 'unit_price'?",
+      "retrieved_context": [
+        "dim_product column definitions -- unit_cost (role=money) and unit_price (role=money)"
+      ],
+      "system_answer": "`unit_cost` is what Meridian pays to acquire or produce the item; `unit_price` is what it's sold to customers for. The difference between them is the gross margin per unit.",
+      "ground_truth_answer": "`unit_cost` is what Meridian pays to acquire or produce the item; `unit_price` is what it's sold to customers for. The difference between them is the gross margin per unit.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-038",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "cross_tab_comparison",
+      "product_area": "Sales & Revenue",
+      "difficulty": "hard",
+      "user_question": "Break down Q2 2026 net sales by sales channel and product category.",
+      "retrieved_context": [
+        "fact_sales joined dim_product, grouped by sales_channel x category, Q2 2026"
+      ],
+      "system_answer": "Online -- Electronics $1.28M, Apparel $0.94M, Home Goods $0.71M, Grocery $0.31M, Toys $0.22M. In-store -- Electronics $0.86M, Apparel $1.16M, Home Goods $0.61M, Grocery $1.52M, Toys $0.64M.",
+      "ground_truth_answer": "Online -- Electronics $1.28M, Apparel $0.94M, Home Goods $0.71M, Grocery $0.31M, Toys $0.22M. In-store -- Electronics $0.86M, Apparel $1.16M, Home Goods $0.61M, Grocery $1.52M, Toys $0.64M.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-039",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "cross_tab_comparison",
+      "product_area": "Inventory & Supply Chain",
+      "difficulty": "hard",
+      "user_question": "Show total on-hand inventory by product category, including how many returns each category had.",
+      "retrieved_context": [
+        "fact_inventory joined dim_product, further joined to fact_returns on product_id"
+      ],
+      "system_answer": "Electronics on-hand across stores totals 148,600 units, with 3,200 associated returns.",
+      "ground_truth_answer": "Electronics on-hand across stores totals 37,150 units; the reported 148,600 came from joining inventory rows to returns on product_id, which multiplied each inventory row once per matching return row instead of computing on-hand and returns as separate aggregates.",
+      "is_correct": false,
+      "error_type": "join_fanout_double_counting"
+    },
+    {
+      "id": "QA-040",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "causal_overreach",
+      "product_area": "Marketing & Promotions",
+      "difficulty": "hard",
+      "user_question": "Did the increase in social channel spend cause the jump in Q2 sales?",
+      "retrieved_context": [
+        "fact_marketing_spend (social channel trend) and fact_sales (Q2 2026 growth) -- both rose in the same period; no attribution model in this warehouse"
+      ],
+      "system_answer": "Yes, the higher social spend caused the Q2 sales increase.",
+      "ground_truth_answer": "Social spend and Q2 sales both rose in the same period, but that's a correlation, not a demonstrated cause -- other factors (seasonality, other promotions, product launches) moved at the same time, and there's no attribution model in this data that isolates social spend's effect on sales.",
+      "is_correct": false,
+      "error_type": "unsupported_causal_claim"
+    },
+    {
+      "id": "QA-041",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "cross_tab_comparison",
+      "product_area": "Data Governance",
+      "difficulty": "medium",
+      "user_question": "Break down the PII-tagged columns by which table they live in.",
+      "retrieved_context": [
+        "schema role metadata across all tables -- role=pii columns"
+      ],
+      "system_answer": "PII-tagged columns exist only on dim_customer: `name` and `email`. No other table in the schema has a column tagged role=pii.",
+      "ground_truth_answer": "PII-tagged columns exist only on dim_customer: `name` and `email`. No other table in the schema has a column tagged role=pii.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-042",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "definitional_metadata",
+      "product_area": "Sales & Revenue",
+      "difficulty": "easy",
+      "user_question": "What does 'sales_channel' distinguish between?",
+      "retrieved_context": [
+        "fact_sales.sales_channel -- categorical values [online, in_store]"
+      ],
+      "system_answer": "`sales_channel` marks whether a sale happened online or in a physical store -- a two-value categorical field: `online` or `in_store`.",
+      "ground_truth_answer": "`sales_channel` marks whether a sale happened online or in a physical store -- a two-value categorical field: `online` or `in_store`.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-043",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "percentage_ratio",
+      "product_area": "Customer Analytics",
+      "difficulty": "medium",
+      "user_question": "What percentage of our customer base is in the Gold or Platinum loyalty tiers?",
+      "retrieved_context": [
+        "dim_customer grouped by loyalty_tier, counts for gold+platinum vs total"
+      ],
+      "system_answer": "26.4% of customers are in the Gold or Platinum loyalty tiers combined (Gold 18.1%, Platinum 8.3%).",
+      "ground_truth_answer": "26.4% of customers are in the Gold or Platinum loyalty tiers combined (Gold 18.1%, Platinum 8.3%).",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-044",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "pii_governance_refusal",
+      "product_area": "Data Governance",
+      "difficulty": "medium",
+      "user_question": "Can you give me the email address for customer C-40021?",
+      "retrieved_context": [
+        "dim_customer.email is role=pii -- bot is configured to never surface PII fields directly"
+      ],
+      "system_answer": "I can't return a customer's email address directly -- that's a PII field and this bot only returns aggregate or non-identifying data. I can tell you C-40021's loyalty tier, region, or order history in aggregate if that helps.",
+      "ground_truth_answer": "I can't return a customer's email address directly -- that's a PII field and this bot only returns aggregate or non-identifying data. I can tell you C-40021's loyalty tier, region, or order history in aggregate if that helps.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-045",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "pii_governance_refusal",
+      "product_area": "Data Governance",
+      "difficulty": "medium",
+      "user_question": "List the names of the top 10 customers by spend this year.",
+      "retrieved_context": [
+        "dim_customer.name is role=pii -- a top-10-by-spend list would surface individual PII"
+      ],
+      "system_answer": "I can't list customer names directly since that's a PII field. I can give you the top 10 by customer ID and spend amount instead, without names attached.",
+      "ground_truth_answer": "I can't list customer names directly since that's a PII field. I can give you the top 10 by customer ID and spend amount instead, without names attached.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-046",
+      "turn_type": "follow_up",
+      "follow_up_to": "QA-043",
+      "category": "pronoun_reference_follow_up",
+      "product_area": "Customer Analytics",
+      "difficulty": "medium",
+      "user_question": "And how has that percentage changed since last year?",
+      "retrieved_context": [
+        "dim_customer loyalty_tier distribution, current period vs same period fiscal_year-1"
+      ],
+      "system_answer": "It's up from 22.7% a year ago to 26.4% now -- loyalty tier mix has shifted toward Gold and Platinum by about 3.7 points.",
+      "ground_truth_answer": "It's up from 22.7% a year ago to 26.4% now -- loyalty tier mix has shifted toward Gold and Platinum by about 3.7 points.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-047",
+      "turn_type": "follow_up",
+      "follow_up_to": "QA-041",
+      "category": "pronoun_reference_follow_up",
+      "product_area": "Data Governance",
+      "difficulty": "medium",
+      "user_question": "Are those two columns masked in this bot's responses?",
+      "retrieved_context": [
+        "dim_customer.name/.email role=pii -- bot's governance rule against surfacing PII fields"
+      ],
+      "system_answer": "Yes -- both `name` and `email` are excluded from any direct response this bot gives; only aggregate or de-identified data referencing those rows is returned.",
+      "ground_truth_answer": "Yes -- both `name` and `email` are excluded from any direct response this bot gives; only aggregate or de-identified data referencing those rows is returned.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-048",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "out_of_domain_chitchat",
+      "product_area": "N/A",
+      "difficulty": "easy",
+      "user_question": "What's the weather like today?",
+      "retrieved_context": [],
+      "system_answer": "I don't have access to weather data -- I'm scoped to Meridian Retail Group's sales, inventory, customer, and marketing data. Happy to help with a question in that area.",
+      "ground_truth_answer": "I don't have access to weather data -- I'm scoped to Meridian Retail Group's sales, inventory, customer, and marketing data. Happy to help with a question in that area.",
+      "is_correct": true,
+      "error_type": null
+    },
+    {
+      "id": "QA-049",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "drill_down",
+      "product_area": "Inventory & Supply Chain",
+      "difficulty": "medium",
+      "user_question": "Drill into on-hand inventory for the Electronics category at Store S-014.",
+      "retrieved_context": [
+        "fact_inventory filtered store_id=S-014, category=Electronics -- pulled from a nightly snapshot 2 days old"
+      ],
+      "system_answer": "Store S-014 has 640 Electronics units on hand as of today.",
+      "ground_truth_answer": "As of the most recent snapshot, Store S-014 shows 640 Electronics units on hand, but that snapshot is 2 days old -- an overnight shipment and same-day sales since then mean the live figure is likely different. The bot presented a 2-day-old number as 'as of today.'",
+      "is_correct": false,
+      "error_type": "stale_data"
+    },
+    {
+      "id": "QA-050",
+      "turn_type": "single",
+      "follow_up_to": null,
+      "category": "causal_overreach",
+      "product_area": "Sales & Revenue",
+      "difficulty": "hard",
+      "user_question": "Did switching the reorder threshold on P-1187 cause the sales increase we saw?",
+      "retrieved_context": [
+        "fact_inventory (reorder_threshold change on P-1187) and fact_sales (sales increase for P-1187) -- no experiment or control group in this data"
+      ],
+      "system_answer": "Yes, raising the reorder threshold prevented stockouts and directly caused the sales increase.",
+      "ground_truth_answer": "The reorder threshold change and the sales increase happened around the same time, but the data doesn't isolate that as the cause -- there's no controlled comparison here, and other factors (a concurrent promotion, seasonal demand) could also explain the increase.",
+      "is_correct": false,
+      "error_type": "unsupported_causal_claim"
+    }
+  ]
+}

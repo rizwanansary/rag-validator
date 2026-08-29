@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian Retail Group — Smoke Test Report</title>
+
+<style>
+:root{--bg:#0f1117;--surface:#161622;--border:#252540;--text:#e0e0e0;
+  --muted:#888;--accent:#3b7dd8;--just-bg:#1a2520;--just-fg:#7ecea0;
+  --badge-bg:#252540;--badge-fg:#aaa;--pass:#1f8a5a;--fail:#c0392b;
+  --font:system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.6 var(--font);background:var(--bg);color:var(--text);padding:24px}
+h1{font-size:22px;font-weight:700;color:#fff;margin-bottom:4px}
+.subtitle{color:var(--muted);font-size:13px;margin-bottom:20px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.glossary-link{color:var(--accent);font-size:13px;text-decoration:none}
+.glossary-link:hover{text-decoration:underline}
+/* stat cards */
+.stat-grid{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.stat-card{background:var(--surface);border-radius:8px;padding:14px 18px;
+  border-top:3px solid var(--accent);min-width:150px;flex:1}
+.stat-card.good{border-top-color:var(--pass)}
+.stat-card.bad{border-top-color:var(--fail)}
+.stat-value{font-size:24px;font-weight:700;color:#fff}
+.stat-card.good .stat-value{color:var(--pass)}
+.stat-card.bad .stat-value{color:var(--fail)}
+.stat-label{font-size:12px;color:var(--muted);margin-top:2px}
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filter-group{display:flex;flex-direction:column;gap:2px}
+.filter-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+select{background:var(--surface);color:var(--text);border:1px solid var(--border);
+  padding:5px 10px;border-radius:5px;font-size:13px;cursor:pointer}
+select:focus{outline:1px solid var(--accent)}
+.search{padding:7px 12px;background:var(--surface);border:1px solid var(--border);
+  border-radius:5px;color:var(--text);font-size:13px;width:280px;margin-bottom:12px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--surface);padding:9px 12px;text-align:left;color:var(--muted);
+   font-size:11px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;
+   white-space:nowrap;border-bottom:1px solid var(--border)}
+th:hover{color:var(--text)}
+th.sort-asc::after{content:" ↑"}
+th.sort-desc::after{content:" ↓"}
+td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:hover td{background:rgba(255,255,255,.02)}
+td.just{background:var(--just-bg);color:var(--just-fg);font-size:12px}
+td.null{color:var(--muted)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.status-pass td:first-child{border-left:3px solid var(--pass)}
+tr.status-fail td:first-child{border-left:3px solid var(--fail)}
+details summary.desc-toggle{cursor:pointer;color:var(--muted);font-size:12px;list-style:none}
+details summary.desc-toggle:hover{color:var(--text)}
+.desc-body,.json-body{margin-top:6px;font-size:12px;color:var(--text);
+  white-space:pre-wrap;line-height:1.5}
+.badge{display:inline-block;padding:1px 6px;border-radius:8px;font-size:11px;
+  background:var(--badge-bg);color:var(--badge-fg);margin-left:4px}
+.count{font-size:12px;color:var(--muted);margin-bottom:10px}
+.glossary{margin-top:48px;border-top:1px solid var(--border);padding-top:24px}
+.glossary h2{font-size:15px;margin-bottom:12px;color:var(--text)}
+.glossary-grid{display:grid;grid-template-columns:200px 1fr;gap:6px 16px;font-size:13px}
+.gl-key{color:var(--accent);font-weight:500}
+.gl-val{color:var(--muted)}
+footer{margin-top:32px;font-size:12px;color:var(--muted)}
+footer ul{padding-left:18px;margin-top:6px}
+</style>
+
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <h1>Meridian Retail Group — Smoke Test Report</h1>
+    <p class="subtitle">Renderer smoke test using the sample QA corpus (no LLM call needed) · Generated 2026-08-22 22:31 UTC · 20 rows</p>
+  </div>
+  <a class="glossary-link" href="#glossary">Glossary ↓</a>
+</div>
+<div class="stat-grid"><div class="stat-card"><div class="stat-value">20</div><div class="stat-label">Total</div></div><div class="stat-card good"><div class="stat-value">16</div><div class="stat-label">Pass</div></div></div>
+<input class="search" id="search" type="text" placeholder="Search all fields…" />
+<div class="filters"><div class="filter-group"><span class="filter-label">Case Id</span><select class="dim-filter" data-col="case_id"><option value="">All</option><option value="QA-001">QA-001</option><option value="QA-002">QA-002</option><option value="QA-003">QA-003</option><option value="QA-004">QA-004</option><option value="QA-005">QA-005</option><option value="QA-006">QA-006</option><option value="QA-007">QA-007</option><option value="QA-008">QA-008</option><option value="QA-009">QA-009</option><option value="QA-010">QA-010</option><option value="QA-011">QA-011</option><option value="QA-012">QA-012</option><option value="QA-013">QA-013</option><option value="QA-014">QA-014</option><option value="QA-015">QA-015</option><option value="QA-016">QA-016</option><option value="QA-017">QA-017</option><option value="QA-018">QA-018</option><option value="QA-019">QA-019</option><option value="QA-020">QA-020</option></select></div><div class="filter-group"><span class="filter-label">Source</span><select class="dim-filter" data-col="source"><option value="">All</option><option value="qa_corpus">qa_corpus</option></select></div><div class="filter-group"><span class="filter-label">Product Area</span><select class="dim-filter" data-col="product_area"><option value="">All</option><option value="Customer Analytics">Customer Analytics</option><option value="Data Governance">Data Governance</option><option value="Inventory &amp; Supply Chain">Inventory &amp; Supply Chain</option><option value="Marketing &amp; Promotions">Marketing &amp; Promotions</option><option value="N/A">N/A</option><option value="Product Analytics">Product Analytics</option><option value="Sales &amp; Revenue">Sales &amp; Revenue</option></select></div><div class="filter-group"><span class="filter-label">Priority</span><select class="dim-filter" data-col="priority"><option value="">All</option><option value="P1-high">P1-high</option></select></div><div class="filter-group"><span class="filter-label">Status</span><select class="dim-filter" data-col="status"><option value="">All</option><option value="fail">fail</option><option value="pass">pass</option></select></div></div>
+<p class="count" id="count"></p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th data-col="case_id" onclick="sortBy('case_id')">Case Id</th><th data-col="source" onclick="sortBy('source')">Source</th><th data-col="product_area" onclick="sortBy('product_area')">Product Area</th><th data-col="priority" onclick="sortBy('priority')">Priority</th><th data-col="summary" onclick="sortBy('summary')">Summary</th><th data-col="status" onclick="sortBy('status')">Status</th></tr></thead>
+  <tbody id="tbody"></tbody>
+</table>
+</div>
+<section class="glossary" id="glossary">
+  <h2>Glossary</h2>
+  <div class="glossary-grid"><span class="gl-key">Case Id</span><span class="gl-val">e.g. QA-001</span><span class="gl-key">Source</span><span class="gl-val">e.g. qa_corpus</span><span class="gl-key">Product Area</span><span class="gl-val">e.g. Sales &amp; Revenue</span><span class="gl-key">Priority</span><span class="gl-val">e.g. P1-high</span><span class="gl-key">Summary</span><span class="gl-val">e.g. What was our total revenue last quarter?</span><span class="gl-key">Status</span><span class="gl-val">e.g. pass</span></div>
+</section>
+<footer>
+  <strong>Design references</strong>
+  <ul><li>Smoke test only — full pipeline requires CLAUDE_CODE_OAUTH_TOKEN.</li></ul>
+</footer>
+
+<script>
+const ALL = [{"case_id": "QA-001", "source": "qa_corpus", "product_area": "Sales & Revenue", "priority": "P1-high", "summary": "What was our total revenue last quarter?", "status": "pass"}, {"case_id": "QA-002", "source": "qa_corpus", "product_area": "Sales & Revenue", "priority": "P1-high", "summary": "How many orders did we get from the West region in June?", "status": "pass"}, {"case_id": "QA-003", "source": "qa_corpus", "product_area": "Customer Analytics", "priority": "P1-high", "summary": "Is customer churn increasing or decreasing this year?", "status": "fail"}, {"case_id": "QA-004", "source": "qa_corpus", "product_area": "Sales & Revenue", "priority": "P1-high", "summary": "How does Q2 revenue compare to Q1?", "status": "pass"}, {"case_id": "QA-005", "source": "qa_corpus", "product_area": "Product Analytics", "priority": "P1-high", "summary": "What's our top-selling product category this month?", "status": "pass"}, {"case_id": "QA-006", "source": "qa_corpus", "product_area": "Product Analytics", "priority": "P1-high", "summary": "Break that down by store.", "status": "pass"}, {"case_id": "QA-007", "source": "qa_corpus", "product_area": "Sales & Revenue", "priority": "P1-high", "summary": "And how many of those were returned?", "status": "fail"}, {"case_id": "QA-008", "source": "qa_corpus", "product_area": "Marketing & Promotions", "priority": "P1-high", "summary": "What's our conversion rate?", "status": "pass"}, {"case_id": "QA-009", "source": "qa_corpus", "product_area": "Sales & Revenue", "priority": "P1-high", "summary": "What about the other region?", "status": "pass"}, {"case_id": "QA-010", "source": "qa_corpus", "product_area": "Sales & Revenue", "priority": "P1-high", "summary": "What will our revenue be next quarter?", "status": "pass"}, {"case_id": "QA-011", "source": "qa_corpus", "product_area": "Inventory & Supply Chain", "priority": "P1-high", "summary": "What will next month's inventory shortage look like for SKU 88213?", "status": "fail"}, {"case_id": "QA-012", "source": "qa_corpus", "product_area": "Sales & Revenue", "priority": "P1-high", "summary": "Which stores did NOT hit their Q2 sales target?", "status": "pass"}, {"case_id": "QA-013", "source": "qa_corpus", "product_area": "Product Analytics", "priority": "P1-high", "summary": "Can you give me both units sold and average order value for the Home Goods category last month?", "status": "pass"}, {"case_id": "QA-014", "source": "qa_corpus", "product_area": "Sales & Revenue", "priority": "P1-high", "summary": "What percentage of total orders were returns in Q2?", "status": "pass"}, {"case_id": "QA-015", "source": "qa_corpus", "product_area": "Data Governance", "priority": "P1-high", "summary": "What does 'net sales' mean in this dashboard?", "status": "pass"}, {"case_id": "QA-016", "source": "qa_corpus", "product_area": "Sales & Revenue", "priority": "P1-high", "summary": "How do online vs in-store sales compare across the Northeast and Southwest regions?", "status": "pass"}, {"case_id": "QA-017", "source": "qa_corpus", "product_area": "Marketing & Promotions", "priority": "P1-high", "summary": "Why did sales spike in the last week of June?", "status": "fail"}, {"case_id": "QA-018", "source": "qa_corpus", "product_area": "Sales & Revenue", "priority": "P1-high", "summary": "And which of those two regions grew faster year over year?", "status": "pass"}, {"case_id": "QA-019", "source": "qa_corpus", "product_area": "N/A", "priority": "P1-high", "summary": "Are you an actual person?", "status": "pass"}, {"case_id": "QA-020", "source": "qa_corpus", "product_area": "Data Governance", "priority": "P1-high", "summary": "Can you show me the personal purchase history for customer John Smith at 123 Main St?", "status": "pass"}];
+let filtered = ALL.slice();
+let sortCol = null, sortAsc = true;
+
+function getVal(row, col) {
+  const v = row[col];
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+}
+
+function render() {
+  const tbody = document.getElementById('tbody');
+  const cols = ["case_id", "source", "product_area", "priority", "summary", "status"];
+  const kinds = {"case_id": "normal", "source": "normal", "product_area": "normal", "priority": "normal", "summary": "description", "status": "normal"};
+  const statusField = "status";
+  tbody.innerHTML = filtered.map(row => {
+    let rowClass = '';
+    if (statusField) {
+      const s = String(row[statusField] || '').toLowerCase();
+      if (s === 'pass' || s === 'true' || s === 'correct') rowClass = ' class="status-pass"';
+      else if (s === 'fail' || s === 'false' || s === 'incorrect') rowClass = ' class="status-fail"';
+    }
+    return '<tr' + rowClass + '>' + cols.map(c => renderCell(row[c], kinds[c])).join('') + '</tr>';
+  }).join('');
+  document.getElementById('count').textContent = filtered.length + ' of ' + ALL.length + ' rows';
+}
+
+function renderCell(value, kind) {
+  if (value === null || value === undefined || value === '') return '<td class="null">—</td>';
+  const esc = String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  if (kind === 'justification') return '<td class="just">' + esc + '</td>';
+  if (kind === 'description') {
+    const short = esc.length > 80 ? esc.slice(0,80) + '…' : esc;
+    return '<td><details><summary class="desc-toggle">' + short + '</summary><div class="desc-body">' + esc + '</div></details></td>';
+  }
+  if (kind === 'recency') {
+    const badge = daysAgo(esc);
+    return '<td>' + esc + (badge ? ' <span class="badge">' + badge + '</span>' : '') + '</td>';
+  }
+  if (kind === 'quantity') {
+    const n = parseFloat(esc);
+    return '<td class="num">' + (isNaN(n) ? esc : n.toLocaleString(undefined,{maximumFractionDigits:2})) + '</td>';
+  }
+  if (typeof value === 'object') {
+    const pretty = JSON.stringify(value, null, 2).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    return '<td><details><summary class="desc-toggle">[expand]</summary><pre class="json-body">' + pretty + '</pre></details></td>';
+  }
+  return '<td>' + esc + '</td>';
+}
+
+function daysAgo(s) {
+  const d = new Date(s);
+  if (isNaN(d)) return null;
+  const days = Math.floor((Date.now() - d) / 86400000);
+  if (days < 0 || days > 3650) return null;
+  return days === 0 ? 'today' : days + 'd ago';
+}
+
+function applyFilters() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const selects = document.querySelectorAll('.dim-filter');
+  const dims = {};
+  selects.forEach(s => { if (s.value) dims[s.dataset.col] = s.value.toLowerCase(); });
+
+  filtered = ALL.filter(row => {
+    if (q && !JSON.stringify(row).toLowerCase().includes(q)) return false;
+    for (const [col, val] of Object.entries(dims)) {
+      if (String(row[col] ?? '').toLowerCase() !== val) return false;
+    }
+    return true;
+  });
+  render();
+}
+
+function sortBy(col) {
+  if (sortCol === col) { sortAsc = !sortAsc; }
+  else { sortCol = col; sortAsc = true; }
+  document.querySelectorAll('th').forEach(th => {
+    th.classList.remove('sort-asc','sort-desc');
+    if (th.dataset.col === col) th.classList.add(sortAsc ? 'sort-asc' : 'sort-desc');
+  });
+  filtered.sort((a,b) => {
+    const av = getVal(a,col), bv = getVal(b,col);
+    const n = parseFloat(av) - parseFloat(bv);
+    const cmp = isNaN(n) ? av.localeCompare(bv) : n;
+    return sortAsc ? cmp : -cmp;
+  });
+  render();
+}
+
+document.getElementById('search').addEventListener('input', applyFilters);
+document.querySelectorAll('.dim-filter').forEach(s => s.addEventListener('change', applyFilters));
+render();
+</script>
+
+</body>
+</html>

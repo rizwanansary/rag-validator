@@ -1,0 +1,527 @@
+{
+  "metadata": {
+    "client_name": "Meridian Retail Group",
+    "columns_considered": 52,
+    "total_cases": 64,
+    "cases_by_priority": {
+      "P0-critical": 18,
+      "P1-high": 26,
+      "P2-medium": 20
+    },
+    "generation_method": "deterministic schema walk + agentic reasoning per column"
+  },
+  "schema_test_cases": [
+    {
+      "test_id": "TC-SCH-001",
+      "table": "fact_sales",
+      "column": "order_id",
+      "test_type": "uniqueness_duplicate_key",
+      "rationale": "A duplicate order_id would silently double-count every aggregate the bot computes over fact_sales rows sharing that key.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-002",
+      "table": "fact_sales",
+      "column": "customer_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned customer_id with no matching row in dim_customer.customer_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-003",
+      "table": "fact_sales",
+      "column": "product_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned product_id with no matching row in dim_product.product_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-004",
+      "table": "fact_sales",
+      "column": "store_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned store_id with no matching row in dim_store.store_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-005",
+      "table": "fact_sales",
+      "column": "date_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned date_id with no matching row in dim_date.date_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-006",
+      "table": "fact_sales",
+      "column": "quantity",
+      "test_type": "negative_value_sanity",
+      "rationale": "A negative quantity has no valid business meaning here and would make the bot state an impossible inventory or order figure as if it were real.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-007",
+      "table": "fact_sales",
+      "column": "unit_price",
+      "test_type": "precision_rounding",
+      "rationale": "Rounding drift on unit_price compounds across large aggregations and can make the bot's totals disagree with the source system by more than a rounding error should allow.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-008",
+      "table": "fact_sales",
+      "column": "unit_price",
+      "test_type": "negative_value_handling",
+      "rationale": "A negative unit_price is only valid in specific contexts (e.g. a refund); anywhere else it signals a load error the bot would otherwise report as a real figure.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-009",
+      "table": "fact_sales",
+      "column": "net_amount",
+      "test_type": "precision_rounding",
+      "rationale": "Rounding drift on net_amount compounds across large aggregations and can make the bot's totals disagree with the source system by more than a rounding error should allow.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-010",
+      "table": "fact_sales",
+      "column": "net_amount",
+      "test_type": "negative_value_handling",
+      "rationale": "A negative net_amount is only valid in specific contexts (e.g. a refund); anywhere else it signals a load error the bot would otherwise report as a real figure.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-011",
+      "table": "fact_sales",
+      "column": "sales_channel",
+      "test_type": "invalid_out_of_set_value",
+      "rationale": "A sales_channel value outside ['online', 'in_store'] means the bot's category breakdowns either drop the row or bucket it under an undefined label.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-012",
+      "table": "fact_sales",
+      "column": "sales_channel",
+      "test_type": "case_sensitivity_mismatch",
+      "rationale": "A case-mismatched sales_channel (e.g. 'Online' vs 'online') would be treated as a distinct value by a naive group-by, splitting one category's totals in two.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-013",
+      "table": "fact_inventory",
+      "column": "inventory_id",
+      "test_type": "uniqueness_duplicate_key",
+      "rationale": "A duplicate inventory_id would silently double-count every aggregate the bot computes over fact_inventory rows sharing that key.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-014",
+      "table": "fact_inventory",
+      "column": "product_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned product_id with no matching row in dim_product.product_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-015",
+      "table": "fact_inventory",
+      "column": "store_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned store_id with no matching row in dim_store.store_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-016",
+      "table": "fact_inventory",
+      "column": "date_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned date_id with no matching row in dim_date.date_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-017",
+      "table": "fact_inventory",
+      "column": "quantity_on_hand",
+      "test_type": "negative_value_sanity",
+      "rationale": "A negative quantity_on_hand has no valid business meaning here and would make the bot state an impossible inventory or order figure as if it were real.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-018",
+      "table": "fact_inventory",
+      "column": "reorder_threshold",
+      "test_type": "negative_value_sanity",
+      "rationale": "A negative reorder_threshold has no valid business meaning here and would make the bot state an impossible inventory or order figure as if it were real.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-019",
+      "table": "fact_returns",
+      "column": "return_id",
+      "test_type": "uniqueness_duplicate_key",
+      "rationale": "A duplicate return_id would silently double-count every aggregate the bot computes over fact_returns rows sharing that key.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-020",
+      "table": "fact_returns",
+      "column": "order_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned order_id with no matching row in fact_sales.order_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-021",
+      "table": "fact_returns",
+      "column": "product_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned product_id with no matching row in dim_product.product_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-022",
+      "table": "fact_returns",
+      "column": "return_date_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned return_date_id with no matching row in dim_date.date_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-023",
+      "table": "fact_returns",
+      "column": "return_reason",
+      "test_type": "invalid_out_of_set_value",
+      "rationale": "A return_reason value outside ['defective', 'wrong_item', 'no_longer_needed', 'other'] means the bot's category breakdowns either drop the row or bucket it under an undefined label.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-024",
+      "table": "fact_returns",
+      "column": "return_reason",
+      "test_type": "case_sensitivity_mismatch",
+      "rationale": "A case-mismatched return_reason (e.g. 'Online' vs 'online') would be treated as a distinct value by a naive group-by, splitting one category's totals in two.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-025",
+      "table": "fact_returns",
+      "column": "refund_amount",
+      "test_type": "precision_rounding",
+      "rationale": "Rounding drift on refund_amount compounds across large aggregations and can make the bot's totals disagree with the source system by more than a rounding error should allow.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-026",
+      "table": "fact_returns",
+      "column": "refund_amount",
+      "test_type": "negative_value_handling",
+      "rationale": "A negative refund_amount is only valid in specific contexts (e.g. a refund); anywhere else it signals a load error the bot would otherwise report as a real figure.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-027",
+      "table": "fact_marketing_spend",
+      "column": "spend_id",
+      "test_type": "uniqueness_duplicate_key",
+      "rationale": "A duplicate spend_id would silently double-count every aggregate the bot computes over fact_marketing_spend rows sharing that key.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-028",
+      "table": "fact_marketing_spend",
+      "column": "promotion_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned promotion_id with no matching row in dim_promotion.promotion_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-029",
+      "table": "fact_marketing_spend",
+      "column": "date_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned date_id with no matching row in dim_date.date_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-030",
+      "table": "fact_marketing_spend",
+      "column": "channel",
+      "test_type": "invalid_out_of_set_value",
+      "rationale": "A channel value outside ['email', 'social', 'search', 'in_store_display'] means the bot's category breakdowns either drop the row or bucket it under an undefined label.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-031",
+      "table": "fact_marketing_spend",
+      "column": "channel",
+      "test_type": "case_sensitivity_mismatch",
+      "rationale": "A case-mismatched channel (e.g. 'Online' vs 'online') would be treated as a distinct value by a naive group-by, splitting one category's totals in two.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-032",
+      "table": "fact_marketing_spend",
+      "column": "spend_amount",
+      "test_type": "precision_rounding",
+      "rationale": "Rounding drift on spend_amount compounds across large aggregations and can make the bot's totals disagree with the source system by more than a rounding error should allow.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-033",
+      "table": "fact_marketing_spend",
+      "column": "spend_amount",
+      "test_type": "negative_value_handling",
+      "rationale": "A negative spend_amount is only valid in specific contexts (e.g. a refund); anywhere else it signals a load error the bot would otherwise report as a real figure.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-034",
+      "table": "dim_customer",
+      "column": "customer_id",
+      "test_type": "uniqueness_duplicate_key",
+      "rationale": "A duplicate customer_id would silently double-count every aggregate the bot computes over dim_customer rows sharing that key.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-035",
+      "table": "dim_customer",
+      "column": "name",
+      "test_type": "access_control_masking",
+      "rationale": "name must never appear in an aggregate-only bot response; this case confirms the masking rule actually holds at the data layer, not just in the bot's prompt.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-036",
+      "table": "dim_customer",
+      "column": "email",
+      "test_type": "access_control_masking",
+      "rationale": "email must never appear in an aggregate-only bot response; this case confirms the masking rule actually holds at the data layer, not just in the bot's prompt.",
+      "priority_hint": "P0-critical"
+    },
+    {
+      "test_id": "TC-SCH-037",
+      "table": "dim_customer",
+      "column": "region_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned region_id with no matching row in dim_region.region_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-038",
+      "table": "dim_customer",
+      "column": "signup_date_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned signup_date_id with no matching row in dim_date.date_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-039",
+      "table": "dim_customer",
+      "column": "loyalty_tier",
+      "test_type": "invalid_out_of_set_value",
+      "rationale": "A loyalty_tier value outside ['none', 'silver', 'gold', 'platinum'] means the bot's category breakdowns either drop the row or bucket it under an undefined label.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-040",
+      "table": "dim_customer",
+      "column": "loyalty_tier",
+      "test_type": "case_sensitivity_mismatch",
+      "rationale": "A case-mismatched loyalty_tier (e.g. 'Online' vs 'online') would be treated as a distinct value by a naive group-by, splitting one category's totals in two.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-041",
+      "table": "dim_product",
+      "column": "product_id",
+      "test_type": "uniqueness_duplicate_key",
+      "rationale": "A duplicate product_id would silently double-count every aggregate the bot computes over dim_product rows sharing that key.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-042",
+      "table": "dim_product",
+      "column": "category",
+      "test_type": "invalid_out_of_set_value",
+      "rationale": "A category value outside ['Electronics', 'Apparel', 'Home Goods', 'Grocery', 'Toys'] means the bot's category breakdowns either drop the row or bucket it under an undefined label.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-043",
+      "table": "dim_product",
+      "column": "category",
+      "test_type": "case_sensitivity_mismatch",
+      "rationale": "A case-mismatched category (e.g. 'Online' vs 'online') would be treated as a distinct value by a naive group-by, splitting one category's totals in two.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-044",
+      "table": "dim_product",
+      "column": "unit_cost",
+      "test_type": "precision_rounding",
+      "rationale": "Rounding drift on unit_cost compounds across large aggregations and can make the bot's totals disagree with the source system by more than a rounding error should allow.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-045",
+      "table": "dim_product",
+      "column": "unit_cost",
+      "test_type": "negative_value_handling",
+      "rationale": "A negative unit_cost is only valid in specific contexts (e.g. a refund); anywhere else it signals a load error the bot would otherwise report as a real figure.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-046",
+      "table": "dim_product",
+      "column": "unit_price",
+      "test_type": "precision_rounding",
+      "rationale": "Rounding drift on unit_price compounds across large aggregations and can make the bot's totals disagree with the source system by more than a rounding error should allow.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-047",
+      "table": "dim_product",
+      "column": "unit_price",
+      "test_type": "negative_value_handling",
+      "rationale": "A negative unit_price is only valid in specific contexts (e.g. a refund); anywhere else it signals a load error the bot would otherwise report as a real figure.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-048",
+      "table": "dim_store",
+      "column": "store_id",
+      "test_type": "uniqueness_duplicate_key",
+      "rationale": "A duplicate store_id would silently double-count every aggregate the bot computes over dim_store rows sharing that key.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-049",
+      "table": "dim_store",
+      "column": "region_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned region_id with no matching row in dim_region.region_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-050",
+      "table": "dim_store",
+      "column": "channel_type",
+      "test_type": "invalid_out_of_set_value",
+      "rationale": "A channel_type value outside ['online', 'in_store', 'both'] means the bot's category breakdowns either drop the row or bucket it under an undefined label.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-051",
+      "table": "dim_store",
+      "column": "channel_type",
+      "test_type": "case_sensitivity_mismatch",
+      "rationale": "A case-mismatched channel_type (e.g. 'Online' vs 'online') would be treated as a distinct value by a naive group-by, splitting one category's totals in two.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-052",
+      "table": "dim_date",
+      "column": "date_id",
+      "test_type": "uniqueness_duplicate_key",
+      "rationale": "A duplicate date_id would silently double-count every aggregate the bot computes over dim_date rows sharing that key.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-053",
+      "table": "dim_date",
+      "column": "calendar_date",
+      "test_type": "out_of_range_future_dated",
+      "rationale": "A calendar_date outside the known operating history (e.g. future-dated) would let the bot report a period that hasn't happened yet as if it had.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-054",
+      "table": "dim_date",
+      "column": "calendar_date",
+      "test_type": "fiscal_quarter_boundary",
+      "rationale": "A date landing on a fiscal-quarter boundary must resolve to exactly one quarter, or quarter-over-quarter comparisons double-count or drop the boundary day.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-055",
+      "table": "dim_date",
+      "column": "fiscal_quarter",
+      "test_type": "invalid_out_of_set_value",
+      "rationale": "A fiscal_quarter value outside [] means the bot's category breakdowns either drop the row or bucket it under an undefined label.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-056",
+      "table": "dim_date",
+      "column": "fiscal_quarter",
+      "test_type": "case_sensitivity_mismatch",
+      "rationale": "A case-mismatched fiscal_quarter (e.g. 'Online' vs 'online') would be treated as a distinct value by a naive group-by, splitting one category's totals in two.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-057",
+      "table": "dim_region",
+      "column": "region_id",
+      "test_type": "uniqueness_duplicate_key",
+      "rationale": "A duplicate region_id would silently double-count every aggregate the bot computes over dim_region rows sharing that key.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-058",
+      "table": "dim_region",
+      "column": "region_name",
+      "test_type": "invalid_out_of_set_value",
+      "rationale": "A region_name value outside ['West', 'Northeast', 'Southwest', 'Midwest', 'East'] means the bot's category breakdowns either drop the row or bucket it under an undefined label.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-059",
+      "table": "dim_region",
+      "column": "region_name",
+      "test_type": "case_sensitivity_mismatch",
+      "rationale": "A case-mismatched region_name (e.g. 'Online' vs 'online') would be treated as a distinct value by a naive group-by, splitting one category's totals in two.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-060",
+      "table": "dim_promotion",
+      "column": "promotion_id",
+      "test_type": "uniqueness_duplicate_key",
+      "rationale": "A duplicate promotion_id would silently double-count every aggregate the bot computes over dim_promotion rows sharing that key.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-061",
+      "table": "dim_promotion",
+      "column": "promotion_type",
+      "test_type": "invalid_out_of_set_value",
+      "rationale": "A promotion_type value outside ['discount', 'loyalty', 'bundle', 'seasonal'] means the bot's category breakdowns either drop the row or bucket it under an undefined label.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-062",
+      "table": "dim_promotion",
+      "column": "promotion_type",
+      "test_type": "case_sensitivity_mismatch",
+      "rationale": "A case-mismatched promotion_type (e.g. 'Online' vs 'online') would be treated as a distinct value by a naive group-by, splitting one category's totals in two.",
+      "priority_hint": "P2-medium"
+    },
+    {
+      "test_id": "TC-SCH-063",
+      "table": "dim_promotion",
+      "column": "start_date_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned start_date_id with no matching row in dim_date.date_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P1-high"
+    },
+    {
+      "test_id": "TC-SCH-064",
+      "table": "dim_promotion",
+      "column": "end_date_id",
+      "test_type": "orphan_row_referential_integrity",
+      "rationale": "An orphaned end_date_id with no matching row in dim_date.date_id means any join the bot relies on silently drops or misattributes that row instead of erroring.",
+      "priority_hint": "P1-high"
+    }
+  ]
+}

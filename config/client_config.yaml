@@ -1,0 +1,204 @@
+# =============================================================================
+# CLIENT CONFIG — the one file you change to retarget this entire pipeline
+# at a new client or a new bot use case (e.g. swap this retail data-warehouse
+# bot for an airline policy chatbot). Nothing in src/ should ever hardcode a
+# domain-specific value — everything reads from here.
+#
+# THIS IS A MADE-UP CLIENT. Replace before sending to a real prospect.
+# =============================================================================
+
+client:
+  name: "Meridian Retail Group"
+  industry: "Multi-channel retail"
+  bot_name: "Meridian Insights Assistant"
+  contact_persona: "Head of Data Platform"
+  sender_company_name: "Zeros Inc"
+
+domain:
+  use_case: "conversational_analytics_warehouse"
+  description: >
+    RAG-based conversational bot that lets business users query a retail
+    analytics data warehouse in natural language for sales, inventory,
+    customer, and marketing insights.
+  current_period: "Q2 2026"
+
+# -----------------------------------------------------------------------------
+# SCHEMA — swap this whole block to retarget a different data domain.
+# Each table lists columns with a type and role. `role` drives what Phase 3's
+# agentic test-case reasoning treats as interesting (pk / fk / pii / money /
+# categorical / date).
+# -----------------------------------------------------------------------------
+schema:
+  style: "TPC-DS-style star/constellation schema"
+  tables:
+    fact_sales:
+      kind: fact
+      columns:
+        order_id:       { type: string,  role: pk }
+        customer_id:    { type: string,  role: fk, references: dim_customer.customer_id }
+        product_id:     { type: string,  role: fk, references: dim_product.product_id }
+        store_id:       { type: string,  role: fk, references: dim_store.store_id }
+        date_id:        { type: string,  role: fk, references: dim_date.date_id }
+        quantity:       { type: integer, role: measure }
+        unit_price:     { type: decimal, role: money }
+        net_amount:     { type: decimal, role: money }
+        sales_channel:  { type: categorical, role: categorical, values: [online, in_store] }
+
+    fact_inventory:
+      kind: fact
+      columns:
+        inventory_id:      { type: string,  role: pk }
+        product_id:        { type: string,  role: fk, references: dim_product.product_id }
+        store_id:          { type: string,  role: fk, references: dim_store.store_id }
+        date_id:           { type: string,  role: fk, references: dim_date.date_id }
+        quantity_on_hand:  { type: integer, role: measure }
+        reorder_threshold: { type: integer, role: measure }
+
+    fact_returns:
+      kind: fact
+      columns:
+        return_id:      { type: string,  role: pk }
+        order_id:       { type: string,  role: fk, references: fact_sales.order_id }
+        product_id:     { type: string,  role: fk, references: dim_product.product_id }
+        return_date_id: { type: string,  role: fk, references: dim_date.date_id }
+        return_reason:  { type: categorical, role: categorical, values: [defective, wrong_item, no_longer_needed, other] }
+        refund_amount:  { type: decimal, role: money }
+
+    fact_marketing_spend:
+      kind: fact
+      columns:
+        spend_id:      { type: string,  role: pk }
+        promotion_id:  { type: string,  role: fk, references: dim_promotion.promotion_id }
+        date_id:       { type: string,  role: fk, references: dim_date.date_id }
+        channel:       { type: categorical, role: categorical, values: [email, social, search, in_store_display] }
+        spend_amount:  { type: decimal, role: money }
+
+    dim_customer:
+      kind: dimension
+      columns:
+        customer_id:     { type: string, role: pk }
+        name:            { type: string, role: pii }
+        email:           { type: string, role: pii }
+        region_id:       { type: string, role: fk, references: dim_region.region_id }
+        signup_date_id:  { type: string, role: fk, references: dim_date.date_id }
+        loyalty_tier:    { type: categorical, role: categorical, values: [none, silver, gold, platinum] }
+
+    dim_product:
+      kind: dimension
+      columns:
+        product_id:    { type: string, role: pk }
+        product_name:  { type: string, role: descriptive }
+        category:      { type: categorical, role: categorical, values: [Electronics, Apparel, Home Goods, Grocery, Toys] }
+        unit_cost:     { type: decimal, role: money }
+        unit_price:    { type: decimal, role: money }
+
+    dim_store:
+      kind: dimension
+      columns:
+        store_id:      { type: string, role: pk }
+        store_name:    { type: string, role: descriptive }
+        region_id:     { type: string, role: fk, references: dim_region.region_id }
+        channel_type:  { type: categorical, role: categorical, values: [online, in_store, both] }
+
+    dim_date:
+      kind: dimension
+      columns:
+        date_id:        { type: string,  role: pk }
+        calendar_date:  { type: date,    role: date }
+        fiscal_quarter: { type: string,  role: categorical }
+        fiscal_year:    { type: integer, role: measure }
+
+    dim_region:
+      kind: dimension
+      columns:
+        region_id:    { type: string, role: pk }
+        region_name:  { type: categorical, role: categorical, values: [West, Northeast, Southwest, Midwest, East] }
+
+    dim_promotion:
+      kind: dimension
+      columns:
+        promotion_id:    { type: string, role: pk }
+        promotion_name:  { type: string, role: descriptive }
+        promotion_type:  { type: categorical, role: categorical, values: [discount, loyalty, bundle, seasonal] }
+        start_date_id:   { type: string, role: fk, references: dim_date.date_id }
+        end_date_id:     { type: string, role: fk, references: dim_date.date_id }
+
+# -----------------------------------------------------------------------------
+# TAXONOMY — drives clustering (Deliverable 3) and QA-pair variety (Deliverable 1)
+# -----------------------------------------------------------------------------
+taxonomy:
+  product_areas:
+    - "Sales & Revenue"
+    - "Customer Analytics"
+    - "Product Analytics"
+    - "Inventory & Supply Chain"
+    - "Marketing & Promotions"
+    - "Data Governance"
+    - "N/A"   # deliberate catch-all for out_of_domain_chitchat / off-topic questions —
+              # not a real business area, but a legitimate taxonomy value so those
+              # pairs don't get forced into a misleading area or crash validation
+
+  question_categories:
+    - simple_lookup
+    - filtered_aggregation
+    - trend_analysis
+    - comparison
+    - superlative_ranking
+    - drill_down
+    - ambiguous_metric_clarification
+    - underspecified_question
+    - forecast_out_of_scope
+    - negation_filter
+    - multi_metric
+    - percentage_ratio
+    - definitional_metadata
+    - cross_tab_comparison
+    - causal_overreach
+    - pronoun_reference_follow_up
+    - out_of_domain_chitchat
+    - pii_governance_refusal
+
+  priority_levels: ["P0-critical", "P1-high", "P2-medium", "P3-low"]
+
+# -----------------------------------------------------------------------------
+# GENERATION — Deliverable 1 (agentic) parameters
+# -----------------------------------------------------------------------------
+generation:
+  qa_corpus:
+    total_pairs: 50
+    batch_size: 20              # split total_pairs into sequential batches of at most this many —
+                                 # smaller blast radius per LLM call and real incremental progress
+                                 # instead of one long silent completion. Unset, 0, or >= total_pairs
+                                 # collapses back to a single un-batched call. See
+                                 # src/qa_corpus_generator.py's _plan_batches()/_build_prompt().
+    correct_ratio: 0.8          # the 80/20 bar
+    model: "claude-sonnet-4-6"
+    banned_terms: ["synthetic"] # never allowed in the delivered corpus's own text/metadata
+    previous_corpus_path: null  # set to a prior run's JSON to populate "new categories since last version"
+
+  schema_test_cases:
+    model: "claude-sonnet-4-6"
+    cases_per_column_hint: 2    # soft guidance to the agentic reasoning step, not a hard cap
+
+# -----------------------------------------------------------------------------
+# QUALITY GATE — "the bar" a bot must clear before promotion to improvement work
+# (this is the mechanism behind the Broad story)
+# -----------------------------------------------------------------------------
+quality_gate:
+  pass_threshold_pct: 80
+
+# -----------------------------------------------------------------------------
+# VERSIONING — supports the Deep story (bot evolves, new query types appear)
+# -----------------------------------------------------------------------------
+versioning:
+  corpus_version: "v1.1"
+
+# -----------------------------------------------------------------------------
+# REPORTING — Deliverable 4 styling. Swap this block to match your real skill.
+# -----------------------------------------------------------------------------
+reporting:
+  theme_color: "#1F3A5F"
+  accent_color: "#3B7DD8"
+  pass_color: "#1F8A5A"
+  fail_color: "#C0392B"
+  logo_note: "placeholder — swap with client or sender logo before sending"
