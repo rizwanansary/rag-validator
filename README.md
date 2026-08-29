@@ -116,7 +116,7 @@ HTML, etc.) rather than claiming general awareness without specifics.
   If your actual HTML skill looks different from what was available to
   reference here, the CSS block in `report_renderer.py` is the only
   place that needs to change.
-- Sender company name is set to "Zeros Inc" per your instruction — update
+- Sender company name should be set — update
   the `reporting` section if you want it to appear anywhere in the output
   (it currently doesn't render into the HTML; add it to the report header
   if you want it visible to the recipient).
